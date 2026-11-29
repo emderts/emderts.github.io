@@ -284,3 +284,6 @@
 - Test(p.14 Heat Re-rolls, p.61 Tests during Clash: "Tests can be re-rolled using [Heat]"): 실패한 Test는 Heat +1로 재굴림할지 한 번 물음 (Subjugated, Climb, Hold On, Sabotage, Dragon 테스트). 같은 주사위 재굴림은 Evasion과 같이 1회.
 - Judgement 카드의 대상 선택지에 기사별 해당 Virtue 값 표시, 기사 패널에 Virtue 줄 추가.
 - 보드: Malediction 보유 기사 토큰에 보라색 ✖ 표시.
+
+## v0.68.29 (2026-11-29)
+- Escalation 로그: 덱에 들어간 AI/BP 카드는 레벨만 표시(이름 비공개). 덱에서 빠진 카드도 레벨만 (소유자 확인 2026-11-29).

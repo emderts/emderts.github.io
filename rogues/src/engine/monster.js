@@ -59,7 +59,7 @@ export class Monster {
     const removed = this._removeLevel(this.ai, level, true);
     const src = this.aiEsc[target] || this.aiEsc[3];
     const add = src && src.size ? src.draw() : (this.aiEsc[3].size ? this.aiEsc[3].draw() : null);
-    if (add) { this.ai.cards.push(add); if (!this.ai.cards.length || this.ai.cards.length === 1 && this.ai.discard.length) { /* only card in deck → shuffle discard in */ if (this.ai.cards.length === 1) { this.ai.cards.push(...this.ai.discard); this.ai.discard = []; } } this.ai.shuffle(); this.say(`AI Escalation: removed AI ${removed ? removed.level : '-'} , added AI ${add.level} (${add.name})`); }
+    if (add) { this.ai.cards.push(add); if (!this.ai.cards.length || this.ai.cards.length === 1 && this.ai.discard.length) { /* only card in deck → shuffle discard in */ if (this.ai.cards.length === 1) { this.ai.cards.push(...this.ai.discard); this.ai.discard = []; } } this.ai.shuffle(); this.say(`AI Escalation: 덱에서 AI ${removed ? removed.level : '-'} 1장 제거 → AI ${add.level} 1장 추가 (비공개)`); }
     else { this.noAiBonus++; const order = ['+1 Vigor loss per hit', '+1 Evasion die', '+1 AT', '+1 To Hit'][Math.min(3, this.noAiBonus - 1)]; this.say(`AI Escalation: no AI 3 left → bonus ${this.noAiBonus}: ${order}`); if (this.noAiBonus === 1) this.bonuses.vigorLossPerHit = (this.bonuses.vigorLossPerHit || 0) + 1; if (this.noAiBonus === 2) this.bonuses.evasionDice++; if (this.noAiBonus === 3) this.bonuses.at++; if (this.noAiBonus >= 4) this.toHit++; }
     return { removed, added: add };
   }
@@ -69,7 +69,7 @@ export class Monster {
     const allBp3 = all.length && all.every(c => c.level === 3);
     if (level <= 2) {
       const add = this.bpEsc[level + 1].size ? this.bpEsc[level + 1].draw() : null;
-      if (add) { this.bp.cards.push(add); if (this.bp.cards.length === 1 && this.bp.discard.length) { this.bp.cards.push(...this.bp.discard); this.bp.discard = []; } this.bp.shuffle(); this.say(`BP Escalation: added BP ${add.level} (${add.name})`); }
+      if (add) { this.bp.cards.push(add); if (this.bp.cards.length === 1 && this.bp.discard.length) { this.bp.cards.push(...this.bp.discard); this.bp.discard = []; } this.bp.shuffle(); this.say(`BP Escalation: BP ${add.level} 1장 추가 (비공개)`); }
       else this.say('BP Escalation: no BP card to add');
       return;
     }
