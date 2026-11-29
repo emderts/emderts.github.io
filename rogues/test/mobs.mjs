@@ -167,4 +167,10 @@ const L = (c, cell) => c.board.label(cell);
     B.remove([k.pos]); k.pos = ps[2]; B.place(k, [ps[2]]); ok(has(1, ps[3]) && has(2, ps[4]), 'leaving Difficult Terrain onto normal ground costs nothing extra'); done = true; }
   ok(done, 'difficult terrain scenario set up'); }
 
+// --- v0.68.31: Armor-piercing vs the Stonemason Knight: any Ward Node's Armor token may be discarded
+{ const c = new Clash({ data, knights: [{ def: 'kara', name: 'K' }, { def: 'kara', name: 'K2' }, { def: 'kara', name: 'K3' }, { def: 'kara', name: 'K4' }], monster: 'stonemason-knight', level: 1, kingdom: 'principality', seed: 4 });
+  const qs = []; c.ask = async q => { qs.push(q.text || q.type); if (q.type === 'number') return q.options.at(-1).value; return q.options && q.options.length ? q.options.at(-1).value : true; }; c.setup();
+  Object.assign(c.sm.nodes, { front: 1, right: 0, rear: 2, left: 1 }); await c.fx.armorPierce(c.knights[0], { apCount: 2, flags: new Set() });
+  ok(Object.values(c.sm.nodes).reduce((a, b) => a + b, 0) === 2 && qs.some(x => /어느 면 Ward Node/.test(x)), 'Armor-piercing 2 discards 2 Ward Node Armor tokens, side chosen by the player'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

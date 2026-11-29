@@ -294,3 +294,6 @@
 - Incarnation: 이동을 묻기 전에 확인 창으로 알림.
 - 전초기지 Technique 손패 한도 = Portrait Hand Limit + 장착 Gear의 "Hand Limit +X" (Wyrdweave Garb).
 - AI 카드 보기: afterAttack 필드 없이 after/afterTag만 있는 카드(Tear Down 등 4장)의 After Attack 줄 표시.
+
+## v0.68.31 (2026-11-29)
+- Armor-piercing vs Stonemason Knight: Ward Node의 Armor 토큰을 어느 면이든 골라 버릴 수 있음 (소유자 확인 2026-11-29). 이전에는 "대상에 Armor 토큰 없음"으로 처리됨.
