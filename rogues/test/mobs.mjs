@@ -157,4 +157,14 @@ const L = (c, cell) => c.board.label(cell);
   k.hand = [{ ...oh }]; c.poolAdd('zeal', 3); qs.length = 0; await c.paraDefense(k, false); ok(!qs.some(x => /Defy/.test(x)), 'Ours is the Hope: Defy is not offered against a non-Judgement Attack'); qs.length = 0; yes = false; await c.paraDefense(k, true); ok(qs.some(x => /Defy/.test(x)), 'Ours is the Hope: Defy is offered against a Judgement');
   ok(/Sagacity \+\d+ \/ Tenacity \+\d+/.test(c.judgeNote({ tag: 'JUDGE', effects: ['Sagacity / Tenacity.'] }, c.knights[1])) && c.judgeNote({ tag: 'ATTACK', effects: ['x'] }, k) === '', 'Judgement target labels show the tested Virtues'); }
 
+// --- v0.68.30: Difficult Terrain = one less space per voluntary movement (once), leaving it is free; Motivate counts the penalty
+{ const c = mk(903, 2); const k = c.knights[0], B = c.board; let done = false;
+  for (let r = 1; r + 1 < B.rows && !done; r++) for (let col = 0; col + 4 < B.cols && !done; col++) { const ps = [0, 1, 2, 3, 4].map(i => ({ c: col + i, r })); if (ps.some(p => B.terrainAt(p) || B.occ.get(B.key(p)))) continue;
+    B.remove([k.pos]); k.pos = ps[0]; B.place(k, [ps[0]]); for (const p of [ps[1], ps[2]]) B.terrain.set(B.key(p), { id: 'rubble', name: 'Rubble', difficult: true });
+    const has = (sp, p) => c.reachable(k, sp).some(x => x.c === p.c && x.r === p.r);
+    ok(!has(1, ps[1]) && has(2, ps[1]) && has(3, ps[2]) && !has(3, ps[3]) && has(4, ps[3]), 'Difficult Terrain: any number of Difficult spaces in one movement costs 1 space in total');
+    c.reachable(k, 4); ok(c._reachCost.get(B.key(ps[2])) === 3 && c._reachCost.get(B.key(ps[3])) === 4, 'movement cost includes the single Difficult Terrain penalty');
+    B.remove([k.pos]); k.pos = ps[2]; B.place(k, [ps[2]]); ok(has(1, ps[3]) && has(2, ps[4]), 'leaving Difficult Terrain onto normal ground costs nothing extra'); done = true; }
+  ok(done, 'difficult terrain scenario set up'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

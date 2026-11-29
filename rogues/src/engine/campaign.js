@@ -34,7 +34,8 @@ export class Campaign {
   /** Starting Gear; Knights with a 'chosen Mob tier Merchant gear' (Ser Ubar, Stoneface) take k.startGear (default from the data). */
   _startGear(def, k) { const ch = def.setup.gearChoice; if (!ch) return [...def.setup.gear]; const pick = k && ch.options.includes(k.startGear) ? k.startGear : ch.default; return ['Knighves', pick]; }
   _normalizeGear(names) { const hands = names.filter(n => n !== 'Knighves').map(n => this.gearDef(n)).filter(g => g && g.type === 'weapon').reduce((a, g) => a + (g.hands || 1), 0); return hands >= 2 ? names.filter(n => n !== 'Knighves') : names; }
-  handLimit(k) { const p = this.knightDef(k).portraits.find(p => p.id === k.loadout.portrait); return p ? p.handLimit : 4; }
+  /** Portrait Hand Limit + equipped Gear's constant "Hand Limit +X." (e.g. Wyrdweave Garb). */
+  handLimit(k) { const p = this.knightDef(k).portraits.find(p => p.id === k.loadout.portrait); let n = p ? p.handLimit : 4; for (const g of (k.loadout.gear || [])) { const d = this.gearDef(g); for (const ln of String((d && d.text) || '').split('\n')) { const m = /^Hand Limit \+(\d+)\.?$/.exec(ln.trim()); if (m) n += +m[1]; } } return n; }
   gearDef(name) { const G = this.data.gear; return G.gear.gear.find(g => g.name === name) || (G.monster_gear ? this._withKw(G.monster_gear.gear.find(g => g.name === name)) : null) || this._withKw(this.kingdomGearList().find(g => g.name === name)) || this._consumableAsGear(name) || this._merchantAsGear(name); }
   _withKw(g) { if (!g) return null; return g.ops ? g : { ...g, ops: { keywords: this._kwFromText(g.text) } }; }
   kingdomGearList(kingdom = null) { const G = this.data.gear; const all = [G.kingdom_principality ? G.kingdom_principality.gear : [], G.kingdom_sunken ? G.kingdom_sunken.gear : []].flat(); return kingdom ? all.filter(g => g.kingdom === kingdom) : all; }
@@ -87,7 +88,7 @@ export class Campaign {
     const cur = this.current; const m = this.data.monsters[cur.monster];
     if (!m) throw new Error(`몬스터 데이터 없음: ${cur.monsterName}`);
     cur.snapshot = JSON.stringify(this.serialize());
-    const knights = this.knights.filter(k => !k.dead).map(k => ({ def: k.def, name: k.name, portrait: k.loadout.portrait, heroicArc: k.loadout.heroicArc, perilArc: k.loadout.perilArc, talent: k.loadout.talent, techniques: k.loadout.techniques, gear: k.loadout.gear, tier: cur.nodeLevel, gold: k.gold, sigh: k.sigh, firstDeath: k.firstDeath, bane: k.bane, maxVigorMod: k.maxVigorMod || 0, devotion: k.devotion || 0 , saint: k.saint || null}));
+    const knights = this.knights.filter(k => !k.dead).map(k => ({ def: k.def, name: k.name, portrait: k.loadout.portrait, heroicArc: k.loadout.heroicArc, perilArc: k.loadout.perilArc, talent: k.loadout.talent, techniques: k.loadout.techniques.slice(0, this.handLimit(k)), gear: k.loadout.gear, tier: cur.nodeLevel, gold: k.gold, sigh: k.sigh, firstDeath: k.firstDeath, bane: k.bane, maxVigorMod: k.maxVigorMod || 0, devotion: k.devotion || 0 , saint: k.saint || null}));
     const clash = new Clash({ data: this.data, knights, monster: cur.monster, level: cur.level, nodeLevel: cur.nodeLevel, kingdom: cur.kingdom, seed: this.rng.int(1e9), listeners: { ...(opts.listeners || {}), beforeDeath: (k, reason, c) => this.beforeDeath(k, reason, c), onDeath: (k, reason, c) => this.onDeath(k, reason, c) } });
     clash.ask = opts.ask || this.ask; clash.curseLevel = this.curseLevel; clash.gearDef = n => this.gearDef(n);
     for (const kn of clash.knights) { const ck = this.knights.find(x => x.name === kn.name); kn.bane = ck.bane; kn.gear = kn.gear.map(g => g.name ? g : g); }
@@ -118,7 +119,9 @@ export class Campaign {
   }
   async incarnate(kn, clash) {
     kn.vigor = Math.max(1, kn.vigor); clash.standUp(kn); kn.conditions = []; kn.bane = Math.max(0, kn.bane - 2); kn.incarnated = true;
-    const n = 2 + (this.knights.find(x => x.name === kn.name)?.devotion || 0) + (kn.devotionGained || 0); await clash.knightMove(kn, n);
+    const n = 2 + (this.knights.find(x => x.name === kn.name)?.devotion || 0) + (kn.devotionGained || 0);
+    clash.say(`${kn.name} Incarnation: 사망하지 않음 — Vigor 최소 1, 일어섬, Condition 모두 제거, Bane -2 → 최대 ${n}칸 이동 후 Bonus Attack 가능`, 'mortis'); await clash.ask({ type: 'pick', text: `✦ ${kn.name} Incarnation! 사망하지 않습니다. 이어서 최대 ${n}칸 이동(2 + Devotion)하고, 그 뒤 Bonus Attack을 할 수 있습니다.`, options: [{ label: '확인', value: 'ok' }] });
+    await clash.knightMove(kn, n);
     if (clash.canAttack(kn, true) && await clash.yesNo(`${kn.name} Incarnation: Bonus Attack 수행?`, true)) { kn.bonusAttacks = 0; await clash.knightAttack(kn, { bonus: true }); }
     clash.say(`${kn.name} Incarnation 종료 — 사망하지 않음`, 'mortis');
     throw new ChainBreak('Incarnation');

@@ -71,7 +71,7 @@ export const KaraMixin = {
   /** Motivate X: other Knights move up to X spaces among them. */
   async karaMotivate(k, n) {
     let rem = n; const done = new Set();
-    while (rem > 0) { const al = this.karaAllies(k).filter(x => !done.has(x) && !this.knockedDown(x) && !x.engulfed && this.reachable(x, rem).length); if (!al.length) break; const id = await this.ask({ type: 'pickKnight', text: `Motivate — 이동할 기사 (남은 ${rem}칸)`, options: [...al.map(x => ({ label: x.name, value: x.id })), { label: '그만', value: 'skip' }] }); const x = al.find(y => y.id === id); if (!x) break; const p = x.pos; await this.knightMove(x, rem); done.add(x); rem -= Math.max(1, Math.abs(x.pos.c - p.c) + Math.abs(x.pos.r - p.r)); }
+    while (rem > 0) { const al = this.karaAllies(k).filter(x => !done.has(x) && !this.knockedDown(x) && !x.engulfed && this.reachable(x, rem).length); if (!al.length) break; const id = await this.ask({ type: 'pickKnight', text: `Motivate — 이동할 기사 (남은 ${rem}칸)`, options: [...al.map(x => ({ label: x.name, value: x.id })), { label: '그만', value: 'skip' }] }); const x = al.find(y => y.id === id); if (!x) break; const p = x.pos; x._lastMoveCost = null; await this.knightMove(x, rem); done.add(x); const moved = x.pos.c !== p.c || x.pos.r !== p.r; rem -= Math.max(1, (moved && x._lastMoveCost) || Math.abs(x.pos.c - p.c) + Math.abs(x.pos.r - p.r)); }
   },
   /** Technique ops. Returns true when handled. */
   async karaOp(o, k, ctx) {

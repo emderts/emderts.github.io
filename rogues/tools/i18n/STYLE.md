@@ -287,3 +287,10 @@
 
 ## v0.68.29 (2026-11-29)
 - Escalation 로그: 덱에 들어간 AI/BP 카드는 레벨만 표시(이름 비공개). 덱에서 빠진 카드도 레벨만 (소유자 확인 2026-11-29).
+
+## v0.68.30 (2026-11-29)
+- Difficult Terrain (p.81 "If, during voluntary movement, a Knight moves through any number of Difficult Terrain tile spaces, they move one less space"): 한 번의 이동에서 Difficult 칸을 몇 칸 지나든 총 1칸만 덜 감. Difficult 칸에서 나오는 것 자체는 추가 비용 없음 (소유자 확인 2026-11-29). 이전 구현(칸마다 2, Difficult에서 출발 +1 — 2026-11-15 Q&A 참조)은 폐기.
+- Motivate: 이동에 쓴 칸 수(Difficult 페널티 포함)만큼 남은 칸에서 차감.
+- Incarnation: 이동을 묻기 전에 확인 창으로 알림.
+- 전초기지 Technique 손패 한도 = Portrait Hand Limit + 장착 Gear의 "Hand Limit +X" (Wyrdweave Garb).
+- AI 카드 보기: afterAttack 필드 없이 after/afterTag만 있는 카드(Tear Down 등 4장)의 After Attack 줄 표시.
