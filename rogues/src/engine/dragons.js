@@ -25,7 +25,7 @@ export const DragonMixin = {
     const mr = this.monsterRound.bind(this); this.monsterRound = async () => { if (C.dgStartMR) await C.guard(() => C.dgStartMR()); C.checkEnd(); await mr(); if (!C.result) await C.guard(() => C.dgEndMR()); C.checkEnd(); };
   },
   dgVirtue(k, v) { return ((k.virtues || {})[v] || 0) + this.fx.virtueBonus(k, v); },
-  async dgTest(k, v, n, why) { const d = await this.d10For(k, why); const b = this.dgVirtue(k, v) + await this.fx.virtueCharge(k, `${v} Test`); const ok = d10Success(d, b, n); this.say(`${k.name} ${why}: Test ${v} d10 ${d} +${b} vs ${n}+ → ${ok ? '성공' : '실패'}`, 'dice'); return ok; },
+  async dgTest(k, v, n, why) { let d = await this.d10For(k, why); const b = this.dgVirtue(k, v) + await this.fx.virtueCharge(k, `${v} Test`); d = await this.testReroll(k, d, b, n, why); const ok = d10Success(d, b, n); this.say(`${k.name} ${why}: Test ${v} d10 ${d} +${b} vs ${n}+ → ${ok ? '성공' : '실패'}`, 'dice'); return ok; },
   dgCreateVP(k, why) { if (!this.dg.vp) { this.dg.vp = true; this.say(`Vantage Point 생성 (${why}) — 인접한 기사가 프리 액션으로 Climb 가능`, 'tech'); return true; } return false; },
   async dgCreateOrClimb(k) { if (this.dgCreateVP(k, 'Critical')) return; if (k && k.alive && !k.onVP && !this.vpKnight() && this.adjacentToMonster(k) && this.dgMayClimb(k) && await this.yesNo(`${k.name}: VP가 이미 있음 — 오름?`, true)) this.dgClimb(k); },
   dgMayClimb(k) { return !(this.isYdd && this.divineTarget === k); },

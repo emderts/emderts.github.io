@@ -148,4 +148,13 @@ const L = (c, cell) => c.board.label(cell);
     ok(k.alive && k.pos.c === z.c && c.log.some(l => /Terrain 칸 1개 무시/.test(l.msg)), 'Jump 1 (Sinking Boots): the ignored Swamp space causes no Swamp roll'); done = true; }
   ok(done, 'swamp jump scenario set up'); }
 
+// --- v0.68.28: Heat re-roll of a failed Test, Defy only vs Judgement, Judgement Virtues in target labels
+{ const c = new Clash({ data, knights: [{ def: 'paracelsa', name: 'P' }, { def: 'kara', name: 'K' }, { def: 'fleischritter', name: 'F2' }, { def: 'fleischritter', name: 'F3' }], monster: 'ironcast-dead', level: 1, kingdom: 'principality', seed: 9 });
+  const qs = []; let yes = true; c.ask = async q => { qs.push(q.text || q.type); return q.type === 'confirm' ? yes : (q.options && q.options.length ? q.options[0].value : null); }; c.setup(); const k = c.knights[0];
+  k.heat = 0; const h0 = k.heat; const d = await c.testReroll(k, 1, 0, 9, 'Subjugated'); ok(qs.some(x => /Heat \+1로 재굴림/.test(x)) && k.heat === h0 + 1 && d >= 1 && d <= 10, 'failed Test: Heat re-roll is offered and costs 1 Heat');
+  qs.length = 0; ok(await c.testReroll(k, 9, 0, 9, 'T') === 9 && !qs.length, 'successful Test: no re-roll prompt'); k.heat = k.heatLimit; ok(await c.testReroll(k, 1, 0, 9, 'T') === 1 && !qs.length, 'Heat at limit: no re-roll prompt'); k.heat = 0;
+  let oh; const w = x => { if (oh) return; if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { if (x.ops && x.timing && x.ops.some(o => o.op === 'oursHope')) oh = x; else Object.values(x).forEach(w); } }; w(data.knights.paracelsa);
+  k.hand = [{ ...oh }]; c.poolAdd('zeal', 3); qs.length = 0; await c.paraDefense(k, false); ok(!qs.some(x => /Defy/.test(x)), 'Ours is the Hope: Defy is not offered against a non-Judgement Attack'); qs.length = 0; yes = false; await c.paraDefense(k, true); ok(qs.some(x => /Defy/.test(x)), 'Ours is the Hope: Defy is offered against a Judgement');
+  ok(/Sagacity \+\d+ \/ Tenacity \+\d+/.test(c.judgeNote({ tag: 'JUDGE', effects: ['Sagacity / Tenacity.'] }, c.knights[1])) && c.judgeNote({ tag: 'ATTACK', effects: ['x'] }, k) === '', 'Judgement target labels show the tested Virtues'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

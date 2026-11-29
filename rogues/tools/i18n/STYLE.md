@@ -278,3 +278,9 @@
 
 ## v0.68.27 (2026-11-28)
 - Fire Walk with Me: 직선 강제 이동(Pushback 따라가기 / 밀림 / 당겨짐 / 끌림)으로 Campfire 칸을 지나가기만 해도 사망 (소유자 확인 2026-11-28). 직선이 아닌 다른 이동은 도착 칸만 판정.
+
+## v0.68.28 (2026-11-29)
+- Defy(p.81: "While performing a Virtue test caused by a Judgement")는 Judgement에서만 물음 — Ours is the Hope의 Defy가 일반 공격/Signature에서도 뜨던 버그.
+- Test(p.14 Heat Re-rolls, p.61 Tests during Clash: "Tests can be re-rolled using [Heat]"): 실패한 Test는 Heat +1로 재굴림할지 한 번 물음 (Subjugated, Climb, Hold On, Sabotage, Dragon 테스트). 같은 주사위 재굴림은 Evasion과 같이 1회.
+- Judgement 카드의 대상 선택지에 기사별 해당 Virtue 값 표시, 기사 패널에 Virtue 줄 추가.
+- 보드: Malediction 보유 기사 토큰에 보라색 ✖ 표시.

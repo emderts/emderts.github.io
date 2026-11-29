@@ -6464,7 +6464,8 @@
   "For each hit gain +1 [Heat].": "명중 하나마다 [열기]를 1 얻습니다.",
   "If hit, lose -# [Vigor].": "명중하면 [활기]를 # 잃습니다.",
   "[Peril Check]": "[위험 체크]",
-  "This Technique's Depletion becomes [Delay].": "이 기술의 소모 방식이 [지연]이 됩니다."
+  "This Technique's Depletion becomes [Delay].": "이 기술의 소모 방식이 [지연]이 됩니다.",
+  "Swap [Passion], [Heat], and [Vigor] of targeted Knights (if both alive).": "대상이 된 기사들의 [격정], [열기], [활기]를 맞바꿉니다(둘 다 살아 있다면)."
  },
  "ui": {}
 }

@@ -26,6 +26,7 @@
  "*X is the number of spaces between you and the King right before he moves (minimum 1, maximum 5).": "*X는 왕이 이동하기 직전 당신과 왕 사이의 칸 수입니다(최소 1, 최대 5).",
  "AFTER ATTACK: If you are adjacent to a Swamp Terrain tile, draw a Judicium.": "공격 후: 당신이 늪 지형 타일에 인접해 있으면 판결을 뽑습니다.",
  "Drill #. Gain the Slimed Condition card. For each hit lose -# [Vigor]. [Peril Check].": "굴착 #. 점액 범벅 상태 카드를 얻습니다. 명중 하나마다 [활기]를 # 잃습니다. [위험 체크].",
+ "Swap [P], [H], and [V] of targeted Knights (if both alive).": "대상이 된 기사들의 [격정], [열기], [활기]를 맞바꿉니다(둘 다 살아 있다면).",
  "AFTER FINAL ATTACK: Swap [P], [H], and [V] of targeted Knights (if both alive).": "최종 공격 후: 대상이 된 기사들의 [격정], [열기], [활기]를 맞바꿉니다(둘 다 살아 있다면).",
  "One hit, lose -# [Vigor]. Two hits, lose -# [Vigor]. Three or more hits, you die. [Peril Check].": "명중이 하나면 [활기]를 # 잃습니다. 명중이 둘이면 [활기]를 # 잃습니다. 명중이 셋 이상이면 당신은 사망합니다. [위험 체크].",
  "For each hit lose -# [Vigor]. [Peril Check]. Drill #.": "명중 하나마다 [활기]를 # 잃습니다. [위험 체크]. 굴착 #.",
