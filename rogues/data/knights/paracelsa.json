@@ -2045,7 +2045,7 @@
      "n": 1
     }
    ],
-   "timing": "beforeAttack",
+   "timing": "beforeResponses",
    "gateOps": {
     "DRAGON": [
      {

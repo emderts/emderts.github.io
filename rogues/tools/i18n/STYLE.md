@@ -341,3 +341,7 @@
 - Haunts — "Zone 1 around every Terrain tile on the Board": 대상이 항상 0명이던 버그(다른 Zone 분기가 먼저 처리) 수정.
 - Ethereal Unity의 Spawn과 Response의 "다른 기사 Bonus Attack"이 둘 다 대기 중이면 순서를 물음 (소유자 요청 2026-11-30).
 - Vantage Point (p.65 "Knights on VPs are considered adjacent and in range 1 to the Monster"): VP 위 기사는 사거리 1로 몬스터 공격 가능, 다른 대상은 몬스터의 가장 가까운 칸에서 거리 측정. (이전: 거리 0으로 계산되어 공격 불가)
+
+## v0.68.42 (2026-11-30)
+- Blinding Faith ("Ignore Attack Responses. Then, during the second ability window, gain Hope 1 and Daze."): 공격 시작이 아니라 Response를 해결하려는 순간(결과 확정 뒤)에 물음 — timing beforeResponses (소유자 확인 2026-11-30).
+- 버그: Technique의 "ignore Responses" 플래그(Blinding Faith, Nothing Shall Stay My Hand, Distracting Bait)가 Response 단계에서 읽히지 않아 실제로는 Response가 그대로 해결되고 있었음 → 수정.
