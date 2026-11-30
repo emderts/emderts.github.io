@@ -55,4 +55,15 @@ const MD = 'Malediction (Dormant)', MM = 'Malediction (Manifested)';
   dest = free[5]; c.d10For = async () => 10; await c.klFree(k, 'kl:throne'); ok(L(c, k.pos) === L(c, free[5]) && B.terrainAt(free[5]).id === 'slimy throne' && !B.terrainAt(free[0]), 'Slimy Throne: test passed — tile and Knight are placed on the chosen space');
   ok(!c.klFreeActions(k).some(o => o.id === 'kl:throne'), 'Slimy Throne: once per round (same source)'); c.round++;
   c.d10For = async () => 1; k.virtues = { ...(k.virtues || {}), Tenacity: 0 }; const p0 = L(c, k.pos); await c.klFree(k, 'kl:throne'); ok(L(c, k.pos) === p0 && c.hasCondition(k, 'Slimed'), 'Slimy Throne: test failed — Slimed'); }
+// v0.68.38: Drill ends on a cornered Knight (Unavoidable Knockback cannot move them) → Displaced out from under the King
+{ const c = mk(41); const M = c.monster, B = c.board; const k = c.knights[0]; for (const o of c.knights.slice(1)) c.moveKnight(o, P(c, 'J' + (10 + c.knights.indexOf(o))));
+  for (const l of ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3', 'B4', 'B5', 'C1', 'C2', 'C3']) B.terrain.delete(B.key(P(c, l)));
+  B.remove(M.cells); M.cells = ['A3', 'A4', 'B3', 'B4'].map(l => P(c, l)); B.place({ kind: 'monster' }, M.cells); M.facing = 'W'; c.moveKnight(k, P(c, 'A1')); await c.klDrill(k, 2);
+  ok(k.alive && !M.cells.some(m => m.c === k.pos.c && m.r === k.pos.r), `cornered Knight is not left under the King after Drill (Knight ${L(c, k.pos)}, King ${M.cells.map(x => L(c, x)).join('/')})`); }
+
+// v0.68.38: Rut entered after the 2nd ability window (deferred Response) still gives Cumbersome for that Attack
+{ const c = mk(42); const k = c.knights[0], B = c.board; const w = k.gear.find(g => g.type === 'weapon'); let cell = null; for (const [key, t] of B.terrain) if (t.id === 'rut' && !B.occ.get(key)) { const [cc, r] = key.split(',').map(Number); cell = { c: cc, r }; break; }
+  if (cell && w) { const A = { knight: k, weapon: w, kw: [], wounded: true, flags: new Set() }; c.lastAttack = A; w.exhausted = false; c.ask = async q => q.type === 'confirm' ? false : (q.options && q.options.length ? q.options[0].value : null); c.moveKnight(k, cell); await c.fx.rutLate(k, A);
+    ok(A.kw.some(o => o.op === 'cumbersome') && w.exhausted, 'Rut after the 2nd window: the active Weapon gains Cumbersome and is Exhausted after a Wound'); } else ok(true, 'no Rut on this board (skipped)'); }
+
 console.log(fails ? `FAIL (${fails})` : 'ALL PASS (king laid low)'); process.exit(fails ? 1 : 0);

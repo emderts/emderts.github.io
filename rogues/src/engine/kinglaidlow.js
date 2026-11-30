@@ -92,6 +92,12 @@ export const KingLowMixin = {
     } finally { this.crash = _crash; }
     // a Knight still under the King when the Drill ends
     for (const k of this.alive()) if (!k.onVP && M.cells.some(c => cellEq(c, k.pos))) await this.knockback(k, Y, { unavoidable: true });
+    // still under the King (cornered — the Knockback could not move them): Displace (p.81 "Move the Displaced Target to an empty space adjacent to its current position… if there is no space they can legally be Displaced to, they die instead")
+    for (const k of this.alive()) { if (k.onVP || !M.cells.some(c => cellEq(c, k.pos))) continue; const free = c => B.inside(c) && !B.isObstacle(c) && !(B.terrainAt(c) && B.terrainAt(c).chasm) && !this.knightAt(c) && !M.cells.some(m => cellEq(m, c));
+      let opts = B.neighbors(k.pos).filter(free); if (!opts.length) { /* the King's own footprint surrounds them: the closest empty space next to the King */ const ring = []; for (const m of M.cells) for (const n of B.neighbors(m)) if (free(n) && !ring.some(r => cellEq(r, n))) ring.push(n); const dist = c => Math.abs(c.c - k.pos.c) + Math.abs(c.r - k.pos.r); const dm = Math.min(...ring.map(dist)); opts = ring.filter(c => dist(c) === dm); }
+      if (!opts.length) { this.say(`${k.name}: King 아래에 있고 Displace할 빈 칸이 없음 → 사망`, 'bad'); await this.die(k, 'Displace'); continue; }
+      let to = opts[0]; if (opts.length > 1) { const v = await this.ask({ type: 'move', knight: k.id, text: `${k.name}: King 아래에서 Displace — 옮길 칸`, cells: opts }); to = (v && opts.find(c => cellEq(c, v))) || opts[0]; }
+      this.moveKnight(k, to); this.say(`${k.name}: Knockback으로 King 아래에서 벗어나지 못함 → Displace ${B.label(to)}`, 'ai'); }
     this.say(`Drill 종료 → ${M.cells.map(c => B.label(c)).join('/')}`);
     await this.klDitch(); await this.faceMostKnights();
   },

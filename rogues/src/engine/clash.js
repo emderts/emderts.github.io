@@ -994,6 +994,7 @@ export class Clash {
     if (k.hidden) { k.hidden = false; this.say(`${k.name}: 공격 후 Hidden 해제`); }
     this.currentKnightAttack = null;
     for (const [rops, rIdx] of deferred) { try { await this.runResponseOps(rops, rIdx, { attacker: k, attack: A, target: k }); } catch (e) { if (!e.chainBreak) throw e; this.say(`Chain Break: ${e.message}`, 'warn'); } }
+    await this.fx.rutLate(k, A);
     for (let i = 0; i < k.bonusAttacks; i++) { k.bonusAttacks = 0; const gb = k._gBonus; k._gBonus = null; if (gb) { if (!k.alive || this.result) continue; if (!this.canAttack(k, true)) { this.say(`${k.name}: Bonus Attack 불가 — 사거리 안에 대상이 없음`, 'warn'); continue; } if (!await this.yesNo(`${k.name} Bonus Attack?`, true)) continue; if (gb === 'once') this.gBonusUsed.add(k.id); } await this.knightAttack(k, { bonus: true }); }
     // "Another Knight may … perform a Bonus Attack!" — the other Knight attacks right away
     { const lb = (this._lateBonus || []).filter(b => b.A === A); this._lateBonus = (this._lateBonus || []).filter(b => b.A !== A); for (const b of lb) { if (this.result) break; await this.fx.runMonsterOps([b.o], { attacker: b.attacker, lateBonus: true }); } }

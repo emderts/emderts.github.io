@@ -324,3 +324,8 @@
 
 ## v0.68.37 (2026-11-30)
 - Drag X (기사가 수행): X칸 이하로 원하는 만큼 끌 수 있음 — FAQ (소유자 확인 2026-11-30). 0칸 선택 = 사용 안 함.
+
+## v0.68.38 (2026-11-30)
+- King Laid Low Drill: Unavoidable Knockback으로도 King 아래에서 벗어나지 못한 기사(구석)는 Drill 종료 시 Displace. 인접한 빈 칸이 없으면 King에 인접한 가장 가까운 빈 칸으로 옮김 [해석, 확인 필요 — p.81 문구대로면 "legally Displaced할 칸이 없으면 사망"].
+- Rush: "Stop when in the effective range of your active Weapon" — 무기는 이동 뒤에 고르므로, 쓸 수 있는 무기마다 (3칸 이상이면서) 사거리에 닿는 가장 가까운 칸을 모두 허용. (v0.68.35는 전체에서 가장 가까운 칸만 허용 → Reach로 닿는 칸만 나와 근접 무기로 붙을 수 없었음)
+- Rut: 2차 능력 창 이후(지연된 Response 등)에 Rut 위로 가게 된 경우에도 그 공격의 활성 무기가 Cumbersome을 얻음.
