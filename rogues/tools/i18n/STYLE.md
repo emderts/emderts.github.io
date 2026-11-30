@@ -307,5 +307,8 @@
 
 ## v0.68.33 (2026-11-30)
 - Pushback X (p.85 "Shortest path: If the affected miniature is not adjacent, move the source in its direction along the shortest possible path"): 기사가 인접하지 않은 대상에게 Pushback을 쓰면 먼저 최단 경로로 다가가고(그 칸 수도 X에 포함), 인접한 뒤 남은 칸으로 밂. 갈림길은 물음. (이전: 떨어진 채로 대상만 밀고 기사는 나란히 이동)
-- Zone Attack (p.51): 다른 기사에 대한 해결이 시작된 뒤 Zone 밖으로 나간 기사에 대한 공격은 무효가 되지 않음 — 현행 유지.
+- Zone Attack (p.51): 다른 기사에 대한 해결이 시작된 뒤 Zone 밖으로 나간 기사에 대한 공격은 무효가 되지 않음.
 - Drag X (p.84): "the source moves X spaces directly away … then move the target miniature X spaces" — "up to"가 없어 칸 수 선택 없이 X칸. 현행 유지 [소유자 문의 중].
+
+## v0.68.34 (2026-11-30)
+- "Knights in Zone X" (Winged Nightmare의 Simultaneous Judgement 등): Zone 대상은 Targeting 뒤 REACT 창이 끝나고 공격 해결을 시작할 때 다시 판정 — 그 사이 Zone 밖으로 나간 기사는 대상 아님, 들어온 기사는 대상 (소유자 확인 2026-11-30). 해결이 시작된 뒤 나간 경우는 p.51대로 계속 대상.

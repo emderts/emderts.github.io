@@ -62,4 +62,14 @@ const L = (c, cell) => c.board.label(cell); const P = (c, l) => c.board.parse(l)
     ok(L(c, k.pos) === row + '8' && L(c, c.wn.cells[0]) === row + '9' && c.log.some(l => /최단 경로로 2칸 접근/.test(l.msg)), `Pushback 5 from 3 spaces away: 2 spaces to close in, then pushes 3 (Knight ${L(c, k.pos)}, Nightmare ${L(c, c.wn.cells[0])})`); }
   else ok(true, 'no clear row for the approach test (skipped)'); }
 
+// v0.68.34: "Knights in Zone X" — a Knight who leaves the Zone in the REACT window after Targeting is not attacked
+{ const c = mk(32); const B = c.board; const [k0, k1] = c.knights; for (const x of c.knights.slice(2)) c.moveKnight(x, P(c, 'A1'));
+  for (const l of ['H5', 'H6', 'H7', 'H8', 'H12']) B.terrain.delete(B.key(P(c, l))); c.mobStepTo(c.wn, P(c, 'H6')); c.moveKnight(k0, P(c, 'H5')); c.moveKnight(k1, P(c, 'H8'));
+  const all = [...c.monster.ai.cards, ...c.monster.ai.discard, ...Object.values(c.monster.escalation || {}).flat()]; let card = all.find(x => x && x.name === 'Misleading Melody');
+  if (!card) { const w = x => { if (card) return; if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { if (x.name === 'Misleading Melody' && x.ops) card = x; else Object.values(x).forEach(w); } }; w(data.monsters['winged-nightmare']); }
+  const asked = []; c.ask = async q => { asked.push(q.text || ''); return q.type === 'confirm' ? false : (q.options && q.options.length ? q.options[0].value : null); };
+  c.windowOfOpportunity = async () => { c.moveKnight(k1, P(c, 'H12')); };
+  await c.resolveMonsterAttack(card, {});
+  ok(c.log.some(l => /Zone 3: F2 — Zone 밖으로 이동 \(대상 아님\)/.test(l.msg)) && !asked.some(x => /^F2 /.test(x) && /Judgement|덕목/.test(x)), 'Zone 3 Judgement: the Knight who left the Zone during the REACT window is not attacked'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);
