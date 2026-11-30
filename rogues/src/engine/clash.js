@@ -695,7 +695,7 @@ export class Clash {
     for (let i = 0; i < n; i++) {
       const lv = [1, 2, 3].find(l => this.armorTokens[l] > 0); if (!lv) { this.say('Armor 토큰 없음'); return; }
       this.armorTokens[lv]--; this.say(`Panzeronion: BP${lv} Armor 토큰 -1 (남은 ${this.armorTokens[1]}/${this.armorTokens[2]}/${this.armorTokens[3]})`);
-      if (this.monster.hasTrait('Jacked')) { this.jackedTokens++; this.say(`Jacked 토큰 ${this.jackedTokens}`); }
+      if (this.monster.hasTrait('Jacked') && !noTrait) { this.jackedTokens++; this.say(`Jacked 토큰 ${this.jackedTokens}`); } else if (noTrait && this.monster.hasTrait('Jacked')) this.say('(이 토큰 상실은 Trait에 세지 않음 — Jacked에 놓지 않음)');
       if (cause === 'humptyCharge' && !noTrait && this.monster.hasTrait('Panzeronion')) { const g = this.mortis.Grave.draw(); if (g) { const cell = this.board.parse(g.marker.coord); this.say(`Grave Mortis ${g.name} → Column 배치 ${g.marker.coord}`); this.mortis.Grave.putBottom(g); await this.placeTerrain('column', cell); } }
     }
   }
@@ -819,7 +819,7 @@ export class Clash {
   /** Swamp: "If you end your movement on this tile (voluntary or not), you die." Checked for every Knight that moved since the last sweep. */
   async swampSweep() { for (const k of this.knights) if (k._extraSlots) await this.fx.slotCheck(k); if (this.traps && this.traps.length) this.fx.trapCheck(this.monster.isMob ? this.monster.mobs.flatMap(m => m.cells) : this.monster.cells); for (const k of this.knights) { if (!k._moved) continue; k._moved = false; if (!k.alive) continue; if (this.fx.gearHas(k, 'moveEndBreak') && (this.monster.isMob ? this.adjacentMobs(k).length : this.adjacentToMonster(k))) { this.say(`${k.name}: 몬스터 옆에서 이동 종료 → Break 1 (Gear)`, 'tech'); this.poolAdd('break', 1); } const t = this.board.terrainAt(k.pos); if (t && t.id === 'campfire') { await this.campfireBurn(k); continue; } if (t && t.id === 'swamp' && this.fx.ignoresSwamp(k)) continue; if (t && t.id === 'swamp') { if (await this.fx.gearUse(k, ['lifeline'], 'Swamp에서 이동 종료 → 사망. Lifeline으로 Displace?')) { await this.displace(k); continue; } if (await this.stoneRock(k, 'Swamp')) continue; this.say(`${k.name}: Swamp(${this.board.label(k.pos)})에서 이동 종료 → 사망`, 'death'); await this.die(k, 'Swamp'); } } }
   async knightMove(k, speed) { if (!await this.eudesConfirm(k)) return null;
-    const cells = this.reachable(k, speed); if (!cells.length) { this.say(`${k.name} 이동 불가`); return; }
+    let cells = this.reachable(k, speed); if (k._moveFilter) cells = cells.filter(k._moveFilter); if (!cells.length) { this.say(`${k.name} 이동 불가`); return; }
     const target = await this.ask({ type: 'move', knight: k.id, cells, options: cells.map(c => ({ label: this.board.label(c), value: c })) });
     if (!target) return;
     // Drowning / Slimed: "When you're about to move voluntarily, roll [X Armor die] and all your Armor dice. For each [Potential] gain +1 Heat."

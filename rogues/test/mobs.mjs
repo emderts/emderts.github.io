@@ -173,4 +173,16 @@ const L = (c, cell) => c.board.label(cell);
   Object.assign(c.sm.nodes, { front: 1, right: 0, rear: 2, left: 1 }); await c.fx.armorPierce(c.knights[0], { apCount: 2, flags: new Set() });
   ok(Object.values(c.sm.nodes).reduce((a, b) => a + b, 0) === 2 && qs.some(x => /어느 면 Ward Node/.test(x)), 'Armor-piercing 2 discards 2 Ward Node Armor tokens, side chosen by the player'); }
 
+// --- v0.68.35: Jacked ignores "do not count" Armor token losses; a knocked-down Knight gets no [Reaction] Technique; Leader's Instinct Motivates another Knight
+{ const c = new Clash({ data, knights: [{ def: 'ser-sonch', name: 'S' }, { def: 'kara', name: 'K' }, { def: 'kara', name: 'K3' }, { def: 'kara', name: 'K4' }], monster: 'eggknight', level: 3, kingdom: 'principality', seed: 6 });
+  c.ask = async q => q.options && q.options.length ? q.options[0].value : null; c.setup(); c.armorTokens[3] = 4; const j0 = c.jackedTokens || 0;
+  if (c.monster.hasTrait('Jacked')) { await c.loseArmorToken('response', { n: 2, noTrait: true }); ok(c.jackedTokens === j0, 'Jacked: an Armor token loss that "does not count for any Trait" adds no token'); await c.loseArmorToken('armorPiercing', { n: 2 }); ok(c.jackedTokens === j0 + 2, 'Jacked: Armor-piercing discards are placed on the Trait'); } else ok(true, 'no Jacked at this level (skipped)');
+  const s = c.knights[0], k = c.knights[1]; const find = n => { let r; const w = x => { if (r) return; if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { if (x.name === n && x.timing) r = x; else Object.values(x).forEach(w); } }; w(data.knights['ser-sonch']); return { ...r }; };
+  for (const x of c.knights) x.hand = []; s.hand = [find("Leader's Instinct")]; s.heat = 0; const sp = { ...s.pos }, kp = { ...k.pos }; const qs = [];
+  c.ask = async q => { qs.push(q); if (q.type === 'pick' && /REACT!/.test(q.text)) return q.options.find(o => /Leader's Instinct/.test(o.label)) ? q.options.findIndex(o => /Leader's Instinct/.test(o.label)) : 'skip'; if (q.type === 'pickKnight') return k.id; if (q.type === 'move') return q.cells[0] || null; return q.options && q.options.length ? q.options[0].value : null; };
+  c._reactNow = true; await c.fx.reactions('react', { card: { name: 'T' }, targets: [k] }, k);
+  ok(s.pos.c === sp.c && s.pos.r === sp.r && (k.pos.c !== kp.c || k.pos.r !== kp.r), "Leader's Instinct as a Reaction: the chosen other Knight moves, Ser Sonch does not");
+  s.hand = [find('Knight Roll')]; s.delay = []; s.heat = 0; s.conditions.push({ id: 'Knockdown (Falling Down)' }); qs.length = 0; await c.fx.reactions('react', { card: { name: 'T' }, targets: [s] }, s);
+  ok(!qs.some(q => (q.options || []).some(o => /Knight Roll/.test(o.label || ''))), 'a knocked-down Knight is not offered a [Reaction] Technique'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);
