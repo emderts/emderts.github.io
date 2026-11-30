@@ -315,6 +315,7 @@
   "King": "왕",
   "Devil": "악마",
   "Dragon": "용",
+  "Pumpkinheads": "호박머리",
   "Occupied Space": "점유 칸",
   "Full Clash": "온전 격돌",
   "Exhibition Clash": "시범 격돌",
@@ -916,6 +917,7 @@
   "King",
   "Devil",
   "Dragon",
+  "Pumpkinheads",
   "Occupied Space",
   "Full Clash",
   "Exhibition Clash",
@@ -1243,6 +1245,7 @@
   "Firstmen Lictor Hunters": "최초인 릭토르 사냥꾼",
   "Haunts of Utrebant": "우트레반트의 망령",
   "White Ape Troll": "흰 유인원 트롤",
+  "Pumpkinheads": "호박머리",
   "Bog Witch": "수렁 마녀",
   "King Laid Low": "낮게 숙인 왕",
   "The King Laid Low": "낮게 숙인 왕",
@@ -3329,6 +3332,7 @@
   "First Men Lictor Hunters": "최초인 릭토르 사냥꾼",
   "Haunts of Utrebant": "우트레반트의 망령",
   "White Ape Troll": "흰 유인원 트롤",
+  "Pumpkinheads": "호박머리",
   "Bog Witch": "수렁 마녀",
   "King Laid Low": "낮게 숙인 왕",
   "Devil of the Ancient Dusk": "고대 어스름의 악마",
@@ -6465,7 +6469,11 @@
   "If hit, lose -# [Vigor].": "명중하면 [활기]를 # 잃습니다.",
   "[Peril Check]": "[위험 체크]",
   "This Technique's Depletion becomes [Delay].": "이 기술의 소모 방식이 [지연]이 됩니다.",
-  "Swap [Passion], [Heat], and [Vigor] of targeted Knights (if both alive).": "대상이 된 기사들의 [격정], [열기], [활기]를 맞바꿉니다(둘 다 살아 있다면)."
+  "Swap [Passion], [Heat], and [Vigor] of targeted Knights (if both alive).": "대상이 된 기사들의 [격정], [열기], [활기]를 맞바꿉니다(둘 다 살아 있다면).",
+  "Tactic A": "전술 A",
+  "Tactic B": "전술 B",
+  "When drawn": "뽑을 때",
+  "When you draw this card, Escalate 1.": "이 카드를 뽑을 때, 격화 1."
  },
  "ui": {}
 }

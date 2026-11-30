@@ -329,3 +329,8 @@
 - King Laid Low Drill: Unavoidable Knockback으로도 King 아래에서 벗어나지 못한 기사(구석)는 Drill 종료 시 Displace. 인접한 빈 칸이 없으면 사망 (p.81, 소유자 확인 2026-11-30 — v0.68.39).
 - Rush: "Stop when in the effective range of your active Weapon" — 무기는 이동 뒤에 고르므로, 쓸 수 있는 무기마다 (3칸 이상이면서) 사거리에 닿는 가장 가까운 칸을 모두 허용. (v0.68.35는 전체에서 가장 가까운 칸만 허용 → Reach로 닿는 칸만 나와 근접 무기로 붙을 수 없었음)
 - Rut: 2차 능력 창 이후(지연된 Response 등)에 Rut 위로 가게 된 경우에도 그 공격의 활성 무기가 Cumbersome을 얻음.
+
+## v0.68.40 (2026-11-30)
+- 몬스터 패널: Firstmen Warriors / Lictor Hunters의 Tactics 카드 전문 표시(Tactics Target, 추가 줄, Tactic A/B, End of Monster Round, When drawn).
+- 지도 노드의 몬스터 표: 이름을 통째로 번역("3–4 White Ape Troll"이 깨지던 문제), "Pumpkinheads" = 호박머리.
+- 신규 UI 용어: Tactic A = 전술 A, Tactic B = 전술 B, When drawn = 뽑을 때 [확인 필요].

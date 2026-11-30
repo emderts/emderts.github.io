@@ -1,6 +1,10 @@
 {
  "_doc": "Firstmen Warriors — Trait / AI / BP / Signature / Routine / Battle Tactics text. 한국어. Tactic = 전술, Tactics Target = 전술 대상.",
  "Tactics Target": "전술 대상",
+ "Tactic A": "전술 A",
+ "Tactic B": "전술 B",
+ "When drawn": "뽑을 때",
+ "When you draw this card, Escalate 1.": "이 카드를 뽑을 때, 격화 1.",
  "Tactic A: #.": "전술 A: #.",
  "Tactic B: #. [Peril Check].": "전술 B: #. [위험 체크].",
  "Tactic A: #. Tactic B: #.": "전술 A: #. 전술 B: #.",

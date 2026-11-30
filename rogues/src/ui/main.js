@@ -118,7 +118,7 @@ const renderMap = () => {
     n ? h('div', { class: 'card' },
       h('div', {}, h('b', {}, `${n.id} — ${n.kingdom === 'sunken' ? 'Sunken Kingdom' : 'Principality of Stone'} · Lv ${ROMAN[n.level]} (${camp.tierOf(n.level)} 티어)`)),
       h('div', { class: 'small' }, `부활 +${n.res} · 보상: ${camp.rewards.kinds[n.reward] || camp.map.rewardCodes[n.reward] || n.reward}`),
-      h('div', { class: 'small muted' }, '몬스터 표: ', monsterOptions(n).map(r => h('span', { class: 'tag', style: r.ok ? '' : 'opacity:.45;text-decoration:line-through' }, `${r.roll.join('–')} ${r.name} L${r.level}`))),
+      h('div', { class: 'small muted' }, '몬스터 표: ', monsterOptions(n).map(r => h('span', { class: 'tag', style: r.ok ? '' : 'opacity:.45;text-decoration:line-through' }, `${r.roll.join('–')} `, h('span', {}, tn(r.name)), ` L${r.level}`))),
       h('div', { class: 'row' }, h('button', { class: 'primary', disabled: !playable || !!camp.result || !!camp.current, onclick: () => { camp.chooseNode(n.id); save(); screen = 'encounter'; render(); } }, playable ? '이 노드로 출정 (d10 굴림)' : '구현된 몬스터 없음'), h('button', { onclick: () => { selNode = null; render(); } }, '닫기')),
     ) : h('p', { class: 'small muted' }, '노드를 탭하면 정보가 표시됩니다. 크로스아웃된 노드에 인접한 노드만 선택할 수 있습니다.'),
   );
@@ -147,6 +147,10 @@ const renderAftermath = () => {
 const renderCampLog = () => app.replaceChildren(partyBar(), h('div', { class: 'card log' }, camp.log.slice(-300).map(l => h('div', { class: l.kind }, `[R${l.round}] ${trIn(l.msg)}`))), h('button', { onclick: () => { screen = 'map'; render(); } }, '지도로'));
 
 // ---------- outpost ----------
+/** The Tactics card in play (Firstmen Warriors / Lictor Hunters), shown in full. */
+const tacticBox = t => { const T = x => { const a = tx(x); return a === x ? auto(x) : a; }; const strip = x => String(x || '').replace(/^Tactic [AB]:\s*/i, '').replace(/^(End of Monster Round|When drawn|Tactics Target):\s*/i, ''); const row = (lab, v) => v ? h('div', { class: 'small', style: 'margin:3px 0' }, h('b', {}, `${T(lab)}: `), T(strip(v))) : null;
+  return h('div', { class: 'card', style: 'margin:6px 0;padding:8px 10px;border:1px solid var(--gold);border-radius:10px' }, h('div', {}, h('b', {}, tn(t.name)), h('span', { class: 'small muted' }, ` — ${t.kind === 'advanced' || /advanced/i.test(t.type || '') ? 'Advanced Tactics' : 'Battle Tactics'}`)),
+    row('Tactics Target', t.tacticsTarget || (t.ops && t.ops.target)), t.extraLine ? h('div', { class: 'small', style: 'margin:3px 0' }, T(t.extraLine)) : null, row('Tactic A', t.tacticA), row('Tactic B', t.tacticB), row('End of Monster Round', t.endOfMonsterRound), row('When drawn', t.whenDrawn)); };
 const techTierView = () => { try { return localStorage.getItem('kf.techTier') === '1'; } catch (e) { return false; } };
 const renderOutpost = () => {
   const tierLevel = camp.current ? camp.current.nodeLevel : (camp.history.at(-1) ? camp.node(camp.history.at(-1).node).level : 1);
@@ -359,6 +363,7 @@ const monsterPane = () => { const M = clash.monster; const curAI = clash.current
     return h('div', { class: 'mslot link' + (m.revealed ? ' rev' : '') + (M.cur === m && (clash.currentAttack || clash.currentKnightAttack) ? ' act' : ''), onclick: () => openModal(`Mob #${m.n} — ${m.cells[0] ? clash.board.label(m.cells[0]) : '보드 밖'}`, known ? bpView(m.card) : h('div', { class: 'cardview bp' }, h('div', { class: 'cv-title' }, `BP ${m.card.level} (비공개)`), h('div', { class: 'small muted' }, '카드 뒷면의 레벨만 보입니다. 공격하면 공개됩니다.')), h('div', { class: 'small' }, `${clash.bloodOn ? `Blood ${m.blood || 0} · ` : ''}Armor 토큰 ${m.armor} · Activation 토큰 ${m.tokens.map(t => t.type + (t.ready ? '' : '(사용)')).join(', ') || '없음'}`)) },
       h('b', {}, '#' + m.n + (m.decoying ? ' (Decoying)' : '')), h('div', { class: 'small' }, known ? [/^\d+$/.test(String(m.card.level)) ? h('span', { class: 'tag', style: 'padding:0 4px;margin-right:3px' }, `BP${m.card.level}`) : null, m.card.name] : `BP${/^\d+$/.test(String(m.card.level)) ? m.card.level : ''} ?`), h('div', { class: 'small muted' }, `${m.cells[0] ? clash.board.label(m.cells[0]) : m.mangrove ? `Mangrove #${m.mangrove}` : '보드 밖'}${known ? ' · AT ' + clash.mobAT(m) : ''}${known && m.card.toughness ? ` · Toughness ${m.gen || 0}/${m.card.toughness}` : ''}${m.armor ? ' 🛡' + m.armor : ''}${clash.bloodOn ? ' 🩸' + (m.blood || 0) : ''}`), m.tokens.length ? h('div', { class: 'small', style: 'color:' + (m.tokens.some(t => t.ready) ? 'var(--rose)' : 'var(--muted)') }, m.tokens.map(t => t.type).join('+')) : null); })) : null,
   M.isMob ? h('div', { class: 'small muted' }, `Rear: 각 Mob 바로 뒤 1칸 · ${(clash.monsterDef.basicAbilities || []).map(b => b.name).join(', ')}`) : null,
+  clash.tactics ? tacticBox(clash.tactics) : null,
   clash.tactics ? h('div', { class: 'small' }, `Battle Tactics: ${tn(clash.tactics.name)} · Target: ${tx(clash.tactics.ops.target)}${clash.troll ? ` · White Ape Troll ${clash.troll.trollTokens}/4` : clash.trollFled ? ' · Troll 도망' : ''}`) : null,
   M.isMob && M.hasTrait('Necrofusion') ? h('div', { class: 'small' }, `Necrofusion 토큰 ${clash.necro}/3`) : null,
   clash.bloodOn ? h('div', { class: 'small' }, `🩸 기사 Blood: ${clash.knights.filter(k => k.alive).map(k => `${k.name} ${k.blood}`).join(' · ')}${M.hasTrait('Red Soil') ? ` · Red Soil ${clash.redSoil}` : ''}${clash.burrowChoice ? ' · Burrow X 선택 가능' : ''}`) : null,
