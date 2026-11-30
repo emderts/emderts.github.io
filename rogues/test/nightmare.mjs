@@ -72,4 +72,9 @@ const L = (c, cell) => c.board.label(cell); const P = (c, l) => c.board.parse(l)
   await c.resolveMonsterAttack(card, {});
   ok(c.log.some(l => /Zone 3: F2 — Zone 밖으로 이동 \(대상 아님\)/.test(l.msg)) && !asked.some(x => /^F2 /.test(x) && /Judgement|덕목/.test(x)), 'Zone 3 Judgement: the Knight who left the Zone during the REACT window is not attacked'); }
 
+// v0.68.37: Drag X by a Knight — fewer spaces may be chosen (FAQ)
+{ const c = mk(33); const k = c.knights[0], B = c.board; for (const x of c.knights.slice(1)) c.moveKnight(x, P(c, 'A1')); for (const n of [3, 4, 5, 6, 7, 8, 9]) B.terrain.delete(B.key(P(c, 'H' + n)));
+  c.mobStepTo(c.wn, P(c, 'H7')); c.moveKnight(k, P(c, 'H6')); let asked = false; c.ask = async q => { if (/몇 칸 끌지/.test(q.text || '')) { asked = true; return 1; } return q.options ? q.options[0].value : null; };
+  await c.wnDraggedBy(k, 3); ok(asked && L(c, k.pos) === 'H5' && L(c, c.wn.cells[0]) === 'H6', `Drag 3, 1 chosen: Knight ${L(c, k.pos)}, Nightmare ${L(c, c.wn.cells[0])}`); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);
