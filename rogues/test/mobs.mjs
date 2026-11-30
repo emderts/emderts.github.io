@@ -185,4 +185,11 @@ const L = (c, cell) => c.board.label(cell);
   s.hand = [find('Knight Roll')]; s.delay = []; s.heat = 0; s.conditions.push({ id: 'Knockdown (Falling Down)' }); qs.length = 0; await c.fx.reactions('react', { card: { name: 'T' }, targets: [s] }, s);
   ok(!qs.some(q => (q.options || []).some(o => /Knight Roll/.test(o.label || ''))), 'a knocked-down Knight is not offered a [Reaction] Technique'); }
 
+// --- v0.68.36: a Rush Technique with no qualifying space is not offered (never paid for nothing)
+{ const c = new Clash({ data, knights: [{ def: 'kara', name: 'K' }, { def: 'kara', name: 'K2' }, { def: 'kara', name: 'K3' }, { def: 'kara', name: 'K4' }], monster: 'ironcast-dead', level: 1, kingdom: 'principality', seed: 8 });
+  c.ask = async q => q.options && q.options.length ? q.options[0].value : null; c.setup(); const k = c.knights[0], B = c.board; let rt; const w = x => { if (rt) return; if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { if (x.ops && x.timing && x.ops.some(o => o.op === 'rush')) rt = x; else Object.values(x).forEach(w); } }; w(data.knights.kara);
+  k.hand = [{ ...rt }]; k.heat = 0; k.actions = { move: true, combat: true }; const rc = c.fx.rushCells(k, c.fx.speed(k) + 1);
+  ok(c.fx.usableTechniques(k).some(t => t.name === rt.name) === rc.allow.size > 0, `Rush Technique offered only when a space qualifies (${rc.allow.size} space(s), min ${rc.min})`);
+  for (const m of [...c.monster.mobs]) { B.remove(m.cells); m.cells = []; } ok(!c.fx.usableTechniques(k).some(t => t.name === rt.name) && c.fx.rushCells(k, 9).allow.size === 0, 'no Target in reach of any Rush move → the Rush Technique is not offered'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

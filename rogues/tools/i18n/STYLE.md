@@ -318,3 +318,6 @@
 - [Reaction] Technique 중 Reflex가 아닌 것(Leader's Instinct = Motivate, Get Clear!, Just Like We Practised, I'll Be Your Rock, Dice with the Devil, Shadows Between Worlds)은 자기 효과를 해결 — 이전에는 전부 Reflex처럼 사용자가 이동. Double Roll은 Reflex 뒤 Little Ser 배치까지 수행.
 - Rush (p.86 "You must move at least 3 spaces and reach your target via the shortest possible path. Stop when in the effective range of your active Weapon."): 이동 3칸 이상이면서 대상을 공격할 수 있는 칸 중 가장 가까운 칸으로만 이동. 그런 칸이 없으면 이동·공격 없음. [해석, 확인 필요: 3칸 미만으로 닿는 칸이 있어도 3칸 이상인 최단 칸은 허용]
 - Eggknight Jacked: "do not count this token loss for the purposes of any Trait" 인 Critical의 Armor 토큰 상실은 Jacked에 놓지 않음. Armor-piercing으로 버린 토큰은 Jacked에 놓음("Place discarded Armor tokens on this Trait").
+
+## v0.68.36 (2026-11-30)
+- Rush: 조건에 맞는 칸(이동 3칸 이상 + 공격 가능)이 없으면 Rush Technique을 행동 메뉴에 내지 않음, Gear의 Rush는 비용을 내기 전에 취소 (소유자 요청 2026-11-30 — 실패하면 안 쓴 것으로).
