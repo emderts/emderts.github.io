@@ -59,7 +59,11 @@ const MD = 'Malediction (Dormant)', MM = 'Malediction (Manifested)';
 { const c = mk(41); const M = c.monster, B = c.board; const k = c.knights[0]; for (const o of c.knights.slice(1)) c.moveKnight(o, P(c, 'J' + (10 + c.knights.indexOf(o))));
   for (const l of ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3', 'B4', 'B5', 'C1', 'C2', 'C3']) B.terrain.delete(B.key(P(c, l)));
   B.remove(M.cells); M.cells = ['A3', 'A4', 'B3', 'B4'].map(l => P(c, l)); B.place({ kind: 'monster' }, M.cells); M.facing = 'W'; c.moveKnight(k, P(c, 'A1')); await c.klDrill(k, 2);
-  ok(k.alive && !M.cells.some(m => m.c === k.pos.c && m.r === k.pos.r), `cornered Knight is not left under the King after Drill (Knight ${L(c, k.pos)}, King ${M.cells.map(x => L(c, x)).join('/')})`); }
+  ok(!k.alive && c.log.some(l => /Displace 불가 → 사망/.test(l.msg)), 'Knight in the corner under the 2x2 King after Drill: no adjacent empty space to be Displaced to → dies'); }
+{ const c = mk(43); const M = c.monster, B = c.board; const k = c.knights[0]; for (const o of c.knights.slice(1)) c.moveKnight(o, P(c, 'J' + (10 + c.knights.indexOf(o))));
+  for (const l of ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3', 'B4', 'B5', 'C1', 'C2', 'C3']) B.terrain.delete(B.key(P(c, l)));
+  B.remove(M.cells); M.cells = ['A3', 'A4', 'B3', 'B4'].map(l => P(c, l)); B.place({ kind: 'monster' }, M.cells); M.facing = 'W'; c.moveKnight(k, P(c, 'B1')); k.vigor = k.vigorMax; await c.klDrill(k, 2);
+  ok(!k.alive || !M.cells.some(m => m.c === k.pos.c && m.r === k.pos.r), `Knight on the edge (not the corner) is knocked back or Displaced out from under the King (${k.alive ? L(c, k.pos) : 'dead'})`); }
 
 // v0.68.38: Rut entered after the 2nd ability window (deferred Response) still gives Cumbersome for that Attack
 { const c = mk(42); const k = c.knights[0], B = c.board; const w = k.gear.find(g => g.type === 'weapon'); let cell = null; for (const [key, t] of B.terrain) if (t.id === 'rut' && !B.occ.get(key)) { const [cc, r] = key.split(',').map(Number); cell = { c: cc, r }; break; }
