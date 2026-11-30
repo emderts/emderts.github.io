@@ -55,4 +55,11 @@ const L = (c, cell) => c.board.label(cell); const P = (c, l) => c.board.parse(l)
 { const c = mk(41); c.board.terrain.clear(); const k = c.knights[0]; for (const x of c.knights.slice(1)) c.moveKnight(x, P(c, 'J' + (c.knights.indexOf(x) + 1))); c.moveKnight(k, P(c, 'B3')); c.mobStepTo(c.wn, P(c, 'B4')); const base = c.ask; c.ask = async q => (/몇 칸 밀지/.test(q.text || '') ? 4 : base(q));
   await c.fx.pushMonster(k, 4, null, { follow: true }); ok(L(c, c.wn.cells[0]) === 'B8' && L(c, k.pos) === 'B7', `Pushback 4: Winged Nightmare B4→${L(c, c.wn.cells[0])}, the Knight follows to ${L(c, k.pos)}`);
   await c.fx.pushMonster(k, 2, null, {}); ok(L(c, c.wn.cells[0]) === 'B10' && L(c, k.pos) === 'B7', `Knockback 2: only the Winged Nightmare moves (${L(c, c.wn.cells[0])}, Knight ${L(c, k.pos)})`); }
+// v0.68.33: Pushback by a Knight who is not adjacent — walks the shortest path up to the Target first (those spaces count), then pushes
+{ const c = mk(31); const k = c.knights[0], B = c.board; for (const x of c.knights.slice(1)) c.moveKnight(x, P(c, 'A1'));
+  let row = 'H'; for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10]) B.terrain.delete(B.key(P(c, row + n)));
+  if (row) { c.mobStepTo(c.wn, P(c, row + '6')); c.moveKnight(k, P(c, row + '3')); c.ask = async q => q.options ? q.options[0].value : null; await c.wnPushedBy(k, 5, true);
+    ok(L(c, k.pos) === row + '8' && L(c, c.wn.cells[0]) === row + '9' && c.log.some(l => /최단 경로로 2칸 접근/.test(l.msg)), `Pushback 5 from 3 spaces away: 2 spaces to close in, then pushes 3 (Knight ${L(c, k.pos)}, Nightmare ${L(c, c.wn.cells[0])})`); }
+  else ok(true, 'no clear row for the approach test (skipped)'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

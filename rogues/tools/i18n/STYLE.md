@@ -302,3 +302,10 @@
 - 전초기지 Technique 목록: 티어 게이트(VASSAL/KING/DEVIL/DRAGON) 문구 표시. "현재 티어 효과로 보기" 체크 시 이번 노드 티어에서 실제 적용되는 게이트 하나만 강조 표시.
 - Eggknight Critical "cannot perform Knockdowns (Crash still works)": 로그 문구에 Crash의 Knockdown은 그대로 적용됨을 명시 (동작 변경 없음).
 - v0.68.30에서 넣은 "Clash 시작 시 Hand Limit 초과 Technique 잘라냄"은 되돌림 (기본 로드아웃이 한도보다 많은 기사가 있어 Technique이 빠지는 회귀).
+- 시작 Technique 수는 Portrait Hand Limit과 별개 (소유자 확인 2026-11-30) — Clash 시작 시 잘라내지 않음.
+- 티어 게이트는 해당 티어 이상에서 모두 적용, 더 높은 게이트가 있으면 그것으로 대체 (소유자 확인 2026-11-30) — 엔진 activeOps·전초기지 표시 모두 이 방식.
+
+## v0.68.33 (2026-11-30)
+- Pushback X (p.85 "Shortest path: If the affected miniature is not adjacent, move the source in its direction along the shortest possible path"): 기사가 인접하지 않은 대상에게 Pushback을 쓰면 먼저 최단 경로로 다가가고(그 칸 수도 X에 포함), 인접한 뒤 남은 칸으로 밂. 갈림길은 물음. (이전: 떨어진 채로 대상만 밀고 기사는 나란히 이동)
+- Zone Attack (p.51): 다른 기사에 대한 해결이 시작된 뒤 Zone 밖으로 나간 기사에 대한 공격은 무효가 되지 않음 — 현행 유지.
+- Drag X (p.84): "the source moves X spaces directly away … then move the target miniature X spaces" — "up to"가 없어 칸 수 선택 없이 X칸. 현행 유지 [소유자 문의 중].

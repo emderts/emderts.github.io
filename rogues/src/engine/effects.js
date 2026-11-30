@@ -516,12 +516,19 @@ export class Effects {
   async afterProvoke(k) { for (const g of k.gear) if (!g.discarded) for (const o of this.constKw(k, g)) if (o.op === 'provokeMotivate') for (const x of this.c.alive()) if (x !== k && this.c.bwMayTarget(k, x) && await this.c.yesNo(`${g.name}: Motivate ${o.n} — ${x.name} 이동?`, false)) await this.motivateKnight(x, o.n); }
   /** Knight-source Pushback / Knockback. The affected miniature is the Attack's Target (a Guardian / Mob when that is what was attacked).
    *  Pushback X (rulebook p.85): the source "moves up to X spaces in the direction of the affected miniature, pushing it" — the Knight follows, and may choose fewer spaces. Knockback: the Target alone moves. */
+  /** Pushback X (p.85) "Shortest path: If the affected miniature is not adjacent, move the source in its direction along the shortest possible path" — the Knight first walks up to the Target (these spaces count toward X), then pushes with what is left. Returns the spaces left. */
+  async pushApproach(k, tcells, n, kFree) { const C = this.c, B = C.board; const dist = c => Math.min(...tcells().map(t => Math.abs(t.c - c.c) + Math.abs(t.r - c.r))); const trail = []; const from = B.label(k.pos);
+    while (n > 0 && k.alive && !k.onVP && tcells().length && dist(k.pos) > 1) { const here = dist(k.pos); const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dc, dr]) => ({ c: k.pos.c + dc, r: k.pos.r + dr })).filter(c => kFree(c) && dist(c) < here); if (!opts.length) break; let nx = opts[0]; if (opts.length > 1) { const v = await C.ask({ type: 'move', knight: k.id, text: `${k.name}: Pushback — 대상에게 다가갈 칸 (최단 경로, 남은 ${n}칸)`, cells: opts }); nx = (v && opts.find(c => c.c === v.c && c.r === v.r)) || opts[0]; } C.moveKnight(k, nx); trail.push(nx); n--; }
+    if (trail.length) { this.say(`${k.name} Pushback: 대상이 인접하지 않음 → 최단 경로로 ${trail.length}칸 접근 (${from} → ${B.label(k.pos)}), 남은 ${n}칸으로 밀기`, 'tech'); const sw = trail.slice(0, -1).filter(c => B.terrainAt(c) && B.terrainAt(c).id === 'swamp'); if (sw.length) { await C.swampThrough(k, sw); await C.swampSweep(); } }
+    return n; }
   async pushMonster(k, n, A = null, { follow = false } = {}) {
     if (this.targetGone(A)) { this.say(`${k.name}: Pushback/Knockback ${n} 무시 — 대상이 이미 처치되어 보드에 없음`, 'warn'); return; }
     const C = this.c, M = C.monster, B = C.board; const g = A && A.guardian && (C.guardians || []).includes(A.guardian) ? A.guardian : null;
     if (C.isWN && !g) return C.wnPushedBy(k, n, follow); if (C.isPump && M.cur && M.cur.side === 'sapling' && !(A && (A.kw || []).some(o => o.op === 'ignoreLumbering'))) { this.say('Lumbering: Sapling은 비자발적으로 움직일 수 없음'); return; }
     if (follow && n > 1) { const v = await C.ask({ type: 'pick', knight: k.id, text: `${k.name}: Pushback — 몇 칸 밀지 (최대 ${n}, 기사도 함께 이동)`, options: Array.from({ length: n + 1 }, (_, i) => ({ label: `${n - i}칸`, value: n - i })) }); if (typeof v === 'number') n = v; } if (n <= 0) return;
-    const cells = () => g ? g.cells : M.cells; const m = g ? g.cells[0] : C.monsterCenter(); const dc = m.c - k.pos.c, dr = m.r - k.pos.r; const d = Math.abs(dc) >= Math.abs(dr) ? { c: Math.sign(dc), r: 0 } : { c: 0, r: Math.sign(dr) };
+    const cells = () => g ? g.cells : M.cells;
+    if (follow) { n = await this.pushApproach(k, cells, n, c => B.inside(c) && !B.isObstacle(c) && !(B.terrainAt(c) && B.terrainAt(c).chasm) && !C.knightAt(c) && !(C.guardianAt && C.guardianAt(c)) && !C.monsterOccupies(c)); if (n <= 0 || !k.alive) return; }
+    const m = g ? g.cells[0] : C.monsterCenter(); const dc = m.c - k.pos.c, dr = m.r - k.pos.r; const d = Math.abs(dc) >= Math.abs(dr) ? { c: Math.sign(dc), r: 0 } : { c: 0, r: Math.sign(dr) };
     const kFree = c => B.inside(c) && !B.isObstacle(c) && !(B.terrainAt(c) && B.terrainAt(c).chasm) && !C.knightAt(c) && !(C.guardianAt && C.guardianAt(c)) && !C.monsterOccupies(c);
     let moved = 0; const trail = [];
     for (let i = 0; i < n; i++) { let r;
