@@ -91,7 +91,7 @@ export const KingLowMixin = {
       }
     } finally { this.crash = _crash; }
     // a Knight still under the King when the Drill ends
-    for (const k of this.alive()) if (!k.onVP && M.cells.some(c => cellEq(c, k.pos))) await this.knockback(k, Y, { unavoidable: true });
+    for (const k of this.alive()) if (!k.onVP && M.cells.some(c => cellEq(c, k.pos))) await this.knockback(k, Y, { unavoidable: true, dir: await this.ukbDir(k) }); // "Usually, you will have two directions to choose from when resolving Unavoidable Knockbacks"
     // still under the King (cornered — the Knockback could not move them): Displace (p.81 "Move the Displaced Target to an empty space adjacent to its current position… if there is no space they can legally be Displaced to, they die instead")
     for (const k of this.alive()) { if (k.onVP || !M.cells.some(c => cellEq(c, k.pos))) continue; const free = c => B.inside(c) && !B.isObstacle(c) && !(B.terrainAt(c) && B.terrainAt(c).chasm) && !this.knightAt(c) && !M.cells.some(m => cellEq(m, c));
       const opts = B.neighbors(k.pos).filter(free); /* no empty adjacent space (e.g. the corner under the 2x2 King) → the Knight dies (소유자 확인 2026-11-30) */

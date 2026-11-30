@@ -334,3 +334,10 @@
 - 몬스터 패널: Firstmen Warriors / Lictor Hunters의 Tactics 카드 전문 표시(Tactics Target, 추가 줄, Tactic A/B, End of Monster Round, When drawn).
 - 지도 노드의 몬스터 표: 이름을 통째로 번역("3–4 White Ape Troll"이 깨지던 문제), "Pumpkinheads" = 호박머리.
 - 신규 UI 용어: Tactic A = 전술 A, Tactic B = 전술 B, When drawn = 뽑을 때 [확인 필요].
+
+## v0.68.41 (2026-11-30)
+- Unavoidable Knockback (몬스터가 기사 칸에서 이동 종료 / Drill): 기사가 몬스터 발판의 모서리 칸 아래에 있어 멀어지는 방향이 둘이면 방향을 물음("Usually, you will have two directions to choose from"). 그래도 몬스터 아래에 남으면 Displace, 불가하면 사망(p.81).
+- Saint Linde 3 Devotion "you may lose -3 [Vigor] to gain +1 [Power]": 비용이므로 Vigor 손실 경감 미적용.
+- Haunts — "Zone 1 around every Terrain tile on the Board": 대상이 항상 0명이던 버그(다른 Zone 분기가 먼저 처리) 수정.
+- Ethereal Unity의 Spawn과 Response의 "다른 기사 Bonus Attack"이 둘 다 대기 중이면 순서를 물음 (소유자 요청 2026-11-30).
+- Vantage Point (p.65 "Knights on VPs are considered adjacent and in range 1 to the Monster"): VP 위 기사는 사거리 1로 몬스터 공격 가능, 다른 대상은 몬스터의 가장 가까운 칸에서 거리 측정. (이전: 거리 0으로 계산되어 공격 불가)

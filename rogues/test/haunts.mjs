@@ -77,4 +77,9 @@ const card = n => [...HU.cards.ai, HU.cards.signature].find(x => x.name === n);
   c.moveKnight(pt, B.parse('E5')); c.moveKnight(o, B.parse('E6')); c.moveKnight(far[0], B.parse('A1')); c.moveKnight(far[1], B.parse('A2')); c.monster.cur = c.monster.mobs.find(m => m.cells.length); const asks = []; const ask0 = c.ask; c.ask = async q => { asks.push(q); if (/다음에 처리할 대상/.test(q.text || '')) return o.id; return ask0(q); };
   c.windowOfOpportunity = async () => {}; const hit = []; c.attackOneTarget = async (A, t) => { hit.push(t); };
   await c.resolveMonsterAttack(card('Piercing Gaze')); ok(hit.length === 2 && hit[0] === o && hit[1] === pt && asks.filter(q => /다음에 처리할 대상/.test(q.text || '')).length === 1 && !asks.some(q => q.type === 'order'), 'multiple Targets: pick one, resolve it, then the next (no up-front order prompt)'); }
+// v0.68.41: "Zone 1 around every Terrain tile on the Board" targets a Knight next to any Terrain tile
+{ const c = mk(51, 3); const B = c.board; let card; const w = x => { if (card) return; if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { if (x.name === 'The Ghastly Truth' && x.ops) card = x; else Object.values(x).forEach(w); } }; w(c.data.monsters['haunts-of-utrebant']);
+  const key = [...B.terrain.keys()][0]; const [tc, tr] = key.split(',').map(Number); const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => ({ c: tc + a, r: tr + b })).find(p => B.inside(p) && !B.terrainAt(p) && !B.occ.get(B.key(p)));
+  if (card && near) { c.moveKnight(c.knights[0], near); c.withMob ? await c.withMob(c.monster.mobs[0], async () => { const tg = await c.resolveTargeting(card); ok(tg && tg.targets.includes(c.knights[0]), `The Ghastly Truth: the Knight next to a Terrain tile is in the Zone (${tg && tg.targets.length} target(s))`); }) : ok(true, 'skipped'); } else ok(true, 'no card / space (skipped)'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

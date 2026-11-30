@@ -70,4 +70,15 @@ const MD = 'Malediction (Dormant)', MM = 'Malediction (Manifested)';
   if (cell && w) { const A = { knight: k, weapon: w, kw: [], wounded: true, flags: new Set() }; c.lastAttack = A; w.exhausted = false; c.ask = async q => q.type === 'confirm' ? false : (q.options && q.options.length ? q.options[0].value : null); c.moveKnight(k, cell); await c.fx.rutLate(k, A);
     ok(A.kw.some(o => o.op === 'cumbersome') && w.exhausted, 'Rut after the 2nd window: the active Weapon gains Cumbersome and is Exhausted after a Wound'); } else ok(true, 'no Rut on this board (skipped)'); }
 
+// v0.68.41: a Knight on the VP is adjacent / in range 1 to the Monster and can attack (p.65)
+{ const c = mk(44); const k = c.knights[0]; c.kl.vp = true; c.vpClimb(k); k.actions = { move: true, combat: true }; const melee = c.fx.usableWeapons(k, true).filter(w => c.fx.weaponRange(k, w).min <= 1);
+  ok(!melee.length || c.canAttack(k), 'Knight on the VP can attack the King with a weapon that reaches range 1'); }
+
+// v0.68.41: Unavoidable Knockback of a Knight under the Monster's corner space — the direction is chosen; never left under the Monster
+{ const c = mk(45); const M = c.monster, B = c.board; const k = c.knights[0]; for (const o of c.knights.slice(1)) c.moveKnight(o, P(c, 'J' + (10 + c.knights.indexOf(o))));
+  for (const l of ['D5', 'D6', 'D7', 'E5', 'E6', 'E7', 'F5', 'F6', 'F7', 'G6', 'H6', 'I6', 'E8', 'E9']) B.terrain.delete(B.key(P(c, l))); B.terrain.set(B.key(P(c, 'E7')), { id: 'ruin', name: 'Ruin', obstacle: true, indestructible: true });
+  B.remove(M.cells); M.cells = ['D5', 'D6', 'E5', 'E6'].map(l => P(c, l)); B.place({ kind: 'monster' }, M.cells); B.remove([k.pos]); k.pos = P(c, 'E6'); const asked = [];
+  c.ask = async q => { asked.push(q.text || ''); if (/방향 선택/.test(q.text || '')) return q.options.findIndex(o => !/Obstacle|Edge/.test(o.label)); return q.options && q.options.length ? q.options[0].value : null; };
+  if ((c.monsterDef.basicAbilities || []).some(b => b.name === 'Unavoidable Knockback' && b.value)) { await c._endMoveOnKnights0(); ok(asked.some(x => /Unavoidable Knockback — 방향 선택/.test(x)) && (!k.alive || !M.cells.some(m => m.c === k.pos.c && m.r === k.pos.r)), `Knight under the Monster's corner: direction asked, ends outside the Monster (${k.alive ? L(c, k.pos) : 'dead'})`); } else ok(true, 'no Unavoidable Knockback basic ability (skipped)'); }
+
 console.log(fails ? `FAIL (${fails})` : 'ALL PASS (king laid low)'); process.exit(fails ? 1 : 0);
