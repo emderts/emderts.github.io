@@ -345,3 +345,6 @@
 ## v0.68.42 (2026-11-30)
 - Blinding Faith ("Ignore Attack Responses. Then, during the second ability window, gain Hope 1 and Daze."): 공격 시작이 아니라 Response를 해결하려는 순간(결과 확정 뒤)에 물음 — timing beforeResponses (소유자 확인 2026-11-30).
 - 버그: Technique의 "ignore Responses" 플래그(Blinding Faith, Nothing Shall Stay My Hand, Distracting Bait)가 Response 단계에서 읽히지 않아 실제로는 Response가 그대로 해결되고 있었음 → 수정.
+
+## v0.68.43 (2026-11-30)
+- Blinding Faith "Ignore Attack Responses" = 공격인 Response(Signature / AI 카드 공격)만 무시, 나머지 Response는 그대로 해결 (소유자 확인 2026-11-30). v0.68.42는 모든 Response를 무시해 잘못됨.

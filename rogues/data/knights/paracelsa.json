@@ -2038,7 +2038,7 @@
    "unclear": [],
    "ops": [
     {
-     "op": "ignoreResponses"
+     "op": "ignoreAttackResponses"
     },
     {
      "op": "secondHopeDaze",
