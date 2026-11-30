@@ -1965,7 +1965,7 @@
    "gates": [
     {
      "gate": "DRAGON",
-     "text": "Gain +[red Power die] instead of Spotlight, if you have both [Priority Target] and [Divine Target] tokens."
+     "text": "Gain +[red Power die][red Power die] instead of Spotlight, if you have both [Priority Target] and [Divine Target] tokens."
     }
    ],
    "depletion": "delay",

@@ -201,4 +201,14 @@ const L = (c, cell) => c.board.label(cell);
     if (qs.some(x => /Response 직전/.test(x) && /Blinding Faith/.test(x))) { used = true; const lg = c.log.slice(n0).map(l => l.msg); ok(!qs.some(x => /공격하려 할 때 — Blinding Faith/.test(x)), 'Blinding Faith is not asked at the start of the Attack'); ok(lg.some(m => /공격 Response \d+개 무시|무시할 공격 Response 없음/.test(m)) && lg.some(m => /^(Wound|Fail|Critical|Instinct) Response$/.test(m)) && !lg.some(m => /^Signature:|^AI \d/.test(m)), 'Blinding Faith ignores only Attack Responses — the other Responses still resolve'); } }
   ok(used, 'Blinding Faith was offered right before the Responses'); }
 
+// --- v0.68.44: Bluesteel Sword — Magic token turns its Opening 2 into Cantrip 2 (asked when attacking); Time to Shine DRAGON = 2 red dice
+{ const c = new Clash({ data, knights: [{ def: 'renholder', name: 'R', gear: ['Bluesteel Sword'] }, { def: 'kara', name: 'K' }, { def: 'kara', name: 'K3' }, { def: 'kara', name: 'K4' }], monster: 'ironcast-dead', level: 1, kingdom: 'principality', seed: 14 });
+  const qs = []; c.ask = async q => { qs.push(q.text || q.type); if (q.type === 'confirm') return /Opening을 Cantrip으로/.test(q.text); if (q.type === 'dice') return []; if (q.type === 'move') return null; const o = q.options || []; if (/Exert/.test(q.text || '')) return (o.find(z => z.value === 'skip') || o[o.length - 1]).value; return o.length ? o[0].value : null; };
+  c.setup(); const k = c.knights[0]; const bs = k.gear.find(g => g.name === 'Bluesteel Sword');
+  if (bs) { k.gear = [bs]; k.hand = []; const mob = c.monster.mobs.find(m => m.cells.length), cell = mob.cells[0]; const spot = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => ({ c: cell.c + a, r: cell.r + b })).find(p => c.board.inside(p) && !c.board.occ.get(c.board.key(p)) && !c.board.terrainAt(p));
+    c.board.remove([k.pos]); k.pos = spot; c.board.place(k, [spot]); k.actions = { move: true, combat: true }; c.pool.length = 0; c.poolAdd('magic', 1); const A = { knight: k, weapon: bs, flags: new Set(), extraPool: { red: 0, black: 0, white: 0, raw: 0 }, mob };
+    await c.fx.beforeAttack(k, A); ok(qs.some(x => /Magic 토큰 1개를 써서 이 무기의 Opening을 Cantrip으로/.test(x)), 'Bluesteel Sword: the Magic → Cantrip swap is asked when attacking');
+    ok(A.kw.some(o => o.op === 'token' && o.token === 'cantrip' && o.n === 2) && !A.kw.slice(0, c.fx.constKw(k, bs).length).some(o => o.op === 'token' && o.token === 'opening') && c.poolCount('magic') === 0, 'Bluesteel Sword: Opening 2 became Cantrip 2 and the Magic token was spent'); } else ok(true, 'Bluesteel Sword not equipped (skipped)');
+  const tts = data.knights['ser-sonch'].techniques.find(t => t.name === 'Time to Shine'); ok(/\[red Power die\]\[red Power die\]/.test(tts.gates[0].text), 'Time to Shine DRAGON gate: two red Power dice'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

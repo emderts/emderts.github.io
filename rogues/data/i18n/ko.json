@@ -6473,7 +6473,8 @@
   "Tactic A": "전술 A",
   "Tactic B": "전술 B",
   "When drawn": "뽑을 때",
-  "When you draw this card, Escalate 1.": "이 카드를 뽑을 때, 격화 1."
+  "When you draw this card, Escalate 1.": "이 카드를 뽑을 때, 격화 1.",
+  "Gain +[red Power die][red Power die] instead of Spotlight, if you have both [Priority Target] and [Divine Target] tokens.": "주요 대상 토큰과 신성 대상 토큰을 둘 다 가지고 있으면, 이목 집중 대신 +[붉은 위력 주사위][붉은 위력 주사위]를 얻습니다."
  },
  "ui": {}
 }

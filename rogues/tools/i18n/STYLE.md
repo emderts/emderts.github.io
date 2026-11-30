@@ -348,3 +348,9 @@
 
 ## v0.68.43 (2026-11-30)
 - Blinding Faith "Ignore Attack Responses" = 공격인 Response(Signature / AI 카드 공격)만 무시, 나머지 Response는 그대로 해결 (소유자 확인 2026-11-30). v0.68.42는 모든 Response를 무시해 잘못됨.
+
+## v0.68.44 (2026-12-01)
+- Bluesteel Sword "When you attack, you may spend 1 Magic token to change this card's Opening 2 into Cantrip 2 instead": 무기 키워드가 정해지기 전에 물어 한 번도 뜨지 않던 버그 → 공격 시작(토큰 배치 전)에 물음.
+- Time to Shine DRAGON: 빨간 Power die 2개 (카드 이미지 확인, 소유자 확인 2026-12-01). 데이터 문구 "+[red Power die][red Power die]".
+- UI: 강제 배치/동률 선택('move' 질문 중 "(동률)" 또는 must)에는 "이동 안 함" 버튼을 내지 않음.
+- 전초기지 Technique 티어 게이트: 게이트 라벨과 문구를 따로 번역 (한 문자열로 조회해 대부분 미번역이던 문제).
