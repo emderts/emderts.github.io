@@ -747,7 +747,7 @@ export class Effects {
       case 'returnAllTechniques': t.hand.push(...t.cooldown, ...t.delay, ...t.discard); t.cooldown = []; t.delay = []; t.discard = []; this.say(`${t.name} 모든 기술 회수`); return;
       case 'resetHeat': t.heat = 0; return;
       case 'discardArmorTokens': { if (o.from === 'all') { for (const l of [1, 2, 3]) C.armorTokens[l] = 0; this.say('모든 Armor 토큰 제거'); return; } for (let i = 0; i < o.n; i++) await C.loseArmorToken('response', { noTrait: o.noTrait }); return; }
-      case 'disableMonsterKeywords': C.monsterDisabled = C.monsterDisabled || new Set(); for (const kw of o.keywords) C.monsterDisabled.add(kw); this.say(`몬스터 키워드 비활성: ${o.keywords.join(', ')}`); return;
+      case 'disableMonsterKeywords': C.monsterDisabled = C.monsterDisabled || new Set(); for (const kw of o.keywords) C.monsterDisabled.add(kw); this.say(`몬스터 키워드 비활성: ${o.keywords.map(x => x[0].toUpperCase() + x.slice(1)).join(', ')}${o.keywords.includes('knockdown') ? ' — Knockdown을 수행할 수 없음 (Crash의 Knockdown은 그대로 적용)' : ''}`); return;
       case 'additionalSingleWound': M.addSingleWound(); this.say(`추가 Single Wound (${M.wounds}/${M.woundsToKill})`, 'wound'); return;
       case 'disableTrait': M.disabledTraits.add(o.id === 'counter' ? 'Counter' : o.id); this.say(`Trait 비활성: ${o.id}`); return;
       case 'disableZoneAttacks': C.zoneDisabled = true; this.say('Zone 공격 비활성'); return;

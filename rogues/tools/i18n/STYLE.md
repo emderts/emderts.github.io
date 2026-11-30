@@ -297,3 +297,8 @@
 
 ## v0.68.31 (2026-11-29)
 - Armor-piercing vs Stonemason Knight: Ward Node의 Armor 토큰을 어느 면이든 골라 버릴 수 있음 (소유자 확인 2026-11-29). 이전에는 "대상에 Armor 토큰 없음"으로 처리됨.
+
+## v0.68.32 (2026-11-30)
+- 전초기지 Technique 목록: 티어 게이트(VASSAL/KING/DEVIL/DRAGON) 문구 표시. "현재 티어 효과로 보기" 체크 시 이번 노드 티어에서 실제 적용되는 게이트 하나만 강조 표시.
+- Eggknight Critical "cannot perform Knockdowns (Crash still works)": 로그 문구에 Crash의 Knockdown은 그대로 적용됨을 명시 (동작 변경 없음).
+- v0.68.30에서 넣은 "Clash 시작 시 Hand Limit 초과 Technique 잘라냄"은 되돌림 (기본 로드아웃이 한도보다 많은 기사가 있어 Technique이 빠지는 회귀).
