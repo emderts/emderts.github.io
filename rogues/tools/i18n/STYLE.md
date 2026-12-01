@@ -358,3 +358,7 @@
 ## v0.68.45 (2026-12-01)
 - Puppet King Five Fingers: "Nth Finger" = 이 격돌에서 N번째로 Wound를 입힌 Five Fingers BP (카드 이름이 아니라 누적 개수, 소유자 확인 2026-12-01). [해석, 확인 필요] Hidden Finger도 개수에 포함, 6번째는 효과 없음.
 - Obedient Knights: VP에서 Wound → Signature는 Five Fingers가 아닌 King BP일 때만 (소유자 확인 2026-12-01).
+
+## v0.68.46 (2026-12-01)
+- Ser Sonch — Little Ser의 Gear (Hero to the People / Fameseeker / Emotional Support Monkey): 전초기지 카드 구성에서 미리 고를 수 있음 (Armory에 있고 장착하지 않은 것). 고르지 않았으면 종전대로 격돌 첫 턴에 물음.
+- Armory 여분 계산은 같은 이름 카드를 장수대로 셈 (1장 장착 + 1장 여분이면 여분 1장).
