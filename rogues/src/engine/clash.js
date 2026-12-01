@@ -131,7 +131,7 @@ export class Clash {
     if (typeof o.range === 'number') { const g = A.guardian || this.actingGuardian; const src = g && g.cells && g.cells.length ? g.cells : this.monster.cells; return this.board.distance(src, [t.pos]) <= o.range ? null : `Range ${o.range} 밖`; } return null; }
   kbSkip(t, ctx, what = 'Knockback') { if (!t || !t.alive) return false; const out = this.kbOutOfRange(t, ctx); if (out) { this.say(`${t.name}: ${what} 무시 — ${out} (공격의 유효 범위 안에 있어야 적용)`, 'tech'); return true; } if (!this.kbNeedsAdjacent(ctx) || this.kbAdjacent(t, ctx)) return false; this.say(`${t.name}: ${what} 무시 — ${ctx.attacker ? 'BP Response' : '근접 공격'}의 ${what}은 인접해 있어야 적용 (비인접)`, 'tech'); return true; }
   /** A guardian (Firstmen Warrior etc.) whose space the boss moved onto is Displaced to the closest empty space. */
-  async guardiansUnder() { const B = this.board, M = this.monster; if (this.isFen || M.isMob || this.actingGuardian) return; for (const g of [...(this.guardians || [])]) { if (g.isRemnant || !g.cells || !g.cells.some(c => M.cells.some(m => cellEq(m, c)))) continue; const free = []; for (let c = 1; c <= B.cols; c++) for (let r = 0; r < B.rows; r++) { const x = { c, r }; if (!B.isObstacle(x) && !this.knightAt(x) && !this.monsterOccupies(x) && !this.guardianAt(x) && !M.cells.some(m => cellEq(m, x))) free.push(x); } if (!free.length) continue; const from = g.cells[0]; const dd = x => Math.max(Math.abs(x.c - from.c), Math.abs(x.r - from.r)) * 100 + Math.abs(x.c - from.c) + Math.abs(x.r - from.r); const best = Math.min(...free.map(dd)); const pool = free.filter(x => dd(x) === best); const c = pool.length === 1 ? pool[0] : await this.ask({ type: 'move', text: `${this.guardianName(g)}: ${M.name}이(가) 그 칸으로 이동 — Displace할 칸`, cells: pool, options: pool.map(c => ({ label: B.label(c), value: c })) }) || pool[0]; g.cells = [c]; B.place({ kind: 'monster', id: M.id }, M.cells); B.place({ kind: 'mob', n: 'G' + g.n }, [c]); this.say(`${this.guardianName(g)}: ${M.name} 아래 → ${B.label(c)}(으)로 Displace`, 'ai'); } }
+  async guardiansUnder() { const B = this.board, M = this.monster; if (this.isFen || M.isMob || this.actingGuardian) return; if (!this._gUnderPending) return; this._gUnderPending = false; /* the Boss moved over Guardians during this movement: only those it ENDS on are Displaced, once, when the movement is over (소유자 확인 2026-12-01) — the others get their spaces back */ for (const g of (this.guardians || [])) if (!g.isRemnant && g.cells && g.cells.length && !g.cells.some(c => M.cells.some(m => cellEq(m, c)))) B.place({ kind: 'mob', n: 'G' + g.n }, g.cells); for (const g of [...(this.guardians || [])]) { if (g.isRemnant || !g.cells || !g.cells.some(c => M.cells.some(m => cellEq(m, c)))) continue; const free = []; for (let c = 1; c <= B.cols; c++) for (let r = 0; r < B.rows; r++) { const x = { c, r }; if (!B.isObstacle(x) && !this.knightAt(x) && !this.monsterOccupies(x) && !this.guardianAt(x) && !M.cells.some(m => cellEq(m, x))) free.push(x); } if (!free.length) continue; const from = g.cells[0]; const dd = x => Math.max(Math.abs(x.c - from.c), Math.abs(x.r - from.r)) * 100 + Math.abs(x.c - from.c) + Math.abs(x.r - from.r); const best = Math.min(...free.map(dd)); const pool = free.filter(x => dd(x) === best); const c = pool.length === 1 ? pool[0] : await this.ask({ type: 'move', text: `${this.guardianName(g)}: ${M.name}이(가) 그 칸으로 이동 — Displace할 칸`, cells: pool, options: pool.map(c => ({ label: B.label(c), value: c })) }) || pool[0]; g.cells = [c]; B.place({ kind: 'monster', id: M.id }, M.cells); B.place({ kind: 'mob', n: 'G' + g.n }, [c]); this.say(`${this.guardianName(g)}: ${M.name} 아래 → ${B.label(c)}(으)로 Displace`, 'ai'); } }
   adjacentToMonster(k) { if (k.onVP) return true; if (k.engulfed) return !this.actingGuardian; return this.board.footprintsAdjacent([k.pos], this.monster.cells); }
   inBlindspot(k) { if (!(this.monsterDef.basicAbilities || []).some(b => /blindspot/i.test(b.name)) && !(this.monster.cur && this.monster.cur.isTroll)) return false; return rearCells(this.board, this.monster.cells, this.monster.facing).some(c => cellEq(c, k.pos)); }
   inSight(k) { return !k.onVP && !this.inBlindspot(k) && this.losTo(k); }
@@ -173,7 +173,7 @@ export class Clash {
   }
 
   // ---------- Monster Round ----------
-  async monsterRound() {
+  async monsterRound() { this._moveCrashed = null; await this.guardiansUnder();
     this.phase = 'monster'; this.say(`— 라운드 ${this.round}: Monster Round —`, 'phase'); if (this.monster.isMob) return this.mobMonsterRound(); this.monster.readyActivations(); await this.guard(async () => { await this.trollStartMR(); await this.trollAfterAction(); }); this.checkEnd();
     for (const act of this.monster.activations) { if (!act.ready) continue; act.ready = false; await this.guard(async () => { if (act.type === 'AI') await this.activationAI(); else await this.performSignature(); }); await this.guard(() => this.afterAction()); this.checkEnd(); }
     await this.guard(() => this.trollEndMR()); this.checkEnd();
@@ -381,7 +381,7 @@ export class Clash {
       const valid = opts.filter(d => this.monster.cells.every(x => B.inside({ c: x.c + d.c, r: x.r + d.r })));
       if (!valid.length) break;
       let d = valid[0];
-      if (valid.length > 1) { const alt = lastAxis ? valid.find(x => (x.c ? 'c' : 'r') !== lastAxis) : null; if (alt) d = alt; else { const i = await this.ask({ type: 'pick', preview: 'path', text: '몬스터 이동 시작 방향 (지그재그) — 옵션을 눌러 보드에서 경로 미리보기 후 확정', options: valid.map((x, i) => ({ path: this.simulateMonsterPath(target, x), label: this.dirName(x) + ' — 밟히는 기사 ' + this.monster.cells.map(m => ({ c: m.c + x.c, r: m.r + x.r })).filter(cc => this.knightAt(cc) && !this.monster.cells.some(mc => cellEq(mc, cc))).length + '명', value: i })) }); d = valid[i] || valid[0]; } }
+      if (valid.length > 1) { const alt = lastAxis ? valid.find(x => (x.c ? 'c' : 'r') !== lastAxis) : null; if (alt) d = alt; else { const i = await this.ask({ type: 'pick', preview: 'path', text: '몬스터 이동 시작 방향 (지그재그) — 옵션을 눌러 보드에서 경로 미리보기 후 확정', options: valid.map((x, i) => { const path = this.simulateMonsterPath(target, x); /* every Knight the whole path moves over, not only the first step */ const n = this.alive().filter(kk => kk.pos && !this.monster.cells.some(mc => cellEq(mc, kk.pos)) && path.some(cs => cs.some(cc => cellEq(cc, kk.pos)))).length; return { path, label: this.dirName(x) + ' — 밟히는 기사 ' + n + '명', value: i }; }) }); d = valid[i] || valid[0]; } }
       lastAxis = d.c ? 'c' : 'r';
       await this.monsterStep(d); steps++; if (this._stopMove) break;
     }
@@ -390,7 +390,7 @@ export class Clash {
   /** Rulebook p.51: a Knight on a space the Boss ends its (normal) movement on suffers Crash and Unavoidable Knockback X (소유자 확인 2026-11-15).
    *  A Knight already crashed while the Boss moved onto it during this move is not crashed twice. */
   async endMoveOnKnights() { const r = await this._endMoveOnKnights0(); await this.pincerClose(); return r; }
-  async _endMoveOnKnights0() { const ab = (this.monsterDef.basicAbilities || []).find(b => b.name === 'Unavoidable Knockback'); const done = this._moveCrashed || new Set(); this._moveCrashed = null; if (this.isFen || !ab || !ab.value || (this.monster.isMob && !(this.monster.cur && this.monster.cur.isTroll))) return;
+  async _endMoveOnKnights0() { await this.guardiansUnder(); const ab = (this.monsterDef.basicAbilities || []).find(b => b.name === 'Unavoidable Knockback'); const done = this._moveCrashed || new Set(); this._moveCrashed = null; if (this.isFen || !ab || !ab.value || (this.monster.isMob && !(this.monster.cur && this.monster.cur.isTroll))) return;
     let cbreak = null;
     for (const k of this.alive()) if (this.monster.cells.some(c => cellEq(c, k.pos))) { this.say(`${k.name}: 몬스터가 이 칸에서 이동 종료 → Crash + Unavoidable Knockback ${ab.value}`); /* a Chain Break raised by the Crash (Mortis card …) must not leave the Knight under the Monster: the Unavoidable Knockback is still performed, then the Chain Break continues */ if (!done.has(k) && !cbreak) { try { await this.crash(k); } catch (e) { if (e && e.chainBreak) cbreak = e; else throw e; } } if (k.alive) { const dir = await this.ukbDir(k); await this.knockback(k, ab.value, { unavoidable: true, dir }); /* still under the Monster (blocked) → Displaced; no legal space → dies (p.81) */ if (k.alive && !k.engulfed && this.monster.cells.some(c => cellEq(c, k.pos))) { this.say(`${k.name}: Knockback으로 몬스터 아래에서 벗어나지 못함 → Displace`, 'ai'); await this.displace(k); } } } if (cbreak) throw cbreak; }
   /** One step of boss movement; returns false if blocked by board edge. */
@@ -404,8 +404,9 @@ export class Clash {
     let hitObs = false; /* Humpty Charge: "moves over an Obstacle … immediately stops" — the Eggknight first moves onto it (p.51: a Boss destroys a Destructible tile it moves onto), then stops */
     for (const x of newCells) { const t = B.terrainAt(x); if (t && t.obstacle) { if (charge && !this.monster.hasTrait('Just a Scratch')) hitObs = true; this._stepObstacle = true; if (t.destructible) { this.destroyObstacle(x); this.say(`지형 ${t.id} 파괴 (${B.label(x)})`); } else if ((this.monster.isMob && !(this.isWN && this.wn)) || this.actingGuardian) return 'obstacle'; /* rulebook p.51 "Boss Movement through and onto Terrain": Boss Monsters ignore Terrain tiles unless Destructible (destroyed) — they move through and onto Indestructible Obstacles */ } }
     B.remove(this.monster.cells); this.monster.cells = nc; B.place({ kind: 'monster', id: this.monster.id }, nc);
-    for (const x of newCells) { const k = this.knightAt(x); if (k) { try { if (this._moveCrashed) this._moveCrashed.add(k); await this.crash(k, { charge, through: true }); } catch (e) { if (!e.chainBreak) throw e; this.say(`Chain Break 중 돌진 계속 (${e.message})`, 'warn'); } } }
-    await this.guardiansUnder();
+    if (!this._moveCrashed) { this._moveCrashed = new Set(); this._moveCrashed._auto = true; }
+    for (const x of newCells) { const k = this.knightAt(x); if (k) { try { if (this._moveCrashed.has(k)) continue; this._moveCrashed.add(k); await this.crash(k, { charge, through: true }); } catch (e) { if (!e.chainBreak) throw e; this.say(`Chain Break 중 돌진 계속 (${e.message})`, 'warn'); } } }
+    if ((this.guardians || []).some(g => !g.isRemnant && g.cells && g.cells.some(c => nc.some(m => cellEq(m, c)) || !this.board.occ.get(this.board.key(c))))) this._gUnderPending = true; if (!this._moveCrashed) { this._moveCrashed = new Set(); this._moveCrashed._auto = true; } /* a Knight is crashed once per Monster movement, even when the movement has no explicit start */
     if (!this._inMoved) { this._inMoved = true; try { if (await this.fx.monsterMoved(this.monster.cells)) this._stopMove = true; } finally { this._inMoved = false; } }
     return hitObs ? 'obstacle' : 'ok';
   }
@@ -417,7 +418,8 @@ export class Clash {
     this.say(`${k.name} Crash`); await this.loseVigor(k, 1, { source: 'crash' }); await this.knockdown(k);
   }
   /** Monster ends movement on a Knight: Crash + Unavoidable Knockback (p.51). */
-  async displaceKnightsUnderMonster() { for (const k of this.alive()) if (this.monster.cells.some(c => cellEq(c, k.pos))) { await this.crash(k); if (k.alive) await this.knockback(k, this.monsterDef.basicAbilities.find(b => b.name === 'Unavoidable Knockback').value, { unavoidable: true }); } }
+  /** The Monster ended a movement that is not a regular advance: same rule as endMoveOnKnights (one Crash per movement, direction choice, Displace when the Knockback cannot free the Knight). */
+  async displaceKnightsUnderMonster() { return this.endMoveOnKnights(); }
 
   /** Evasion roll + consequences for one target (pp.52–54). */
   async attackOneTarget(attack, k) {
@@ -726,7 +728,7 @@ export class Clash {
     for (const k of this.alive()) await this.guard(() => this.fx.endOfKnightRound(k));
     if (this.monster.isMob) { for (const k of this.knights) k.cestusLock = null; await this.guard(() => this.firstmenEndKnightRound()); await this.guard(() => this.icdEndKnightRound()); }
   }
-  async knightTurn(k) { this._pzTurn = k; k._sameForm = !!(k.form && k._formEnd && k.form === k._formEnd);
+  async knightTurn(k) { this._moveCrashed = null; await this.guardiansUnder(); this._pzTurn = k; k._sameForm = !!(k.form && k._formEnd && k.form === k._formEnd);
     this.say(`▶ ${k.name} 턴 (V${k.vigor} H${k.heat}/${k.heatLimit} P${k.passion})`, 'turn'); k.turnsTaken++; k.cestusLock = null; if (this.monster.isMob) this.cestusCheck(k);
     // Knockdown handling
     const kd = k.conditions.find(c => /^Knockdown/.test(c.id));
@@ -841,7 +843,7 @@ export class Clash {
   }
 
   // ---------- Knight Attack (pp.56–62) ----------
-  async knightAttack(k, opts = {}) { this._slowSteps = null; this._stopMove = false; const atk0 = this._atkK; this._atkK = k; k.tempPrecision = k.tempPrecisionNext || 0; k.tempPrecisionNext = 0; let r; try { r = await (this.asBoss ? this.asBoss(() => this._knightAttack(k, opts)) : this._knightAttack(k, opts)); } finally { k._twoH = null; this._atkK = atk0; await this.trophyFlush(); k.tempReach = 0; k.rangeDouble = false; } if (k._bonusPending && k.alive) { k._bonusPending = false; if (this.canAttack(k, true)) { this.say(`${k.name}: Bonus Attack (Gear)`, 'tech'); await this.knightAttack(k, { bonus: true }); } } return r; }
+  async knightAttack(k, opts = {}) { if (this._moveCrashed && this._moveCrashed._auto) this._moveCrashed = null; await this.guardiansUnder(); this._slowSteps = null; this._stopMove = false; const atk0 = this._atkK; this._atkK = k; k.tempPrecision = k.tempPrecisionNext || 0; k.tempPrecisionNext = 0; let r; try { r = await (this.asBoss ? this.asBoss(() => this._knightAttack(k, opts)) : this._knightAttack(k, opts)); } finally { k._twoH = null; this._atkK = atk0; await this.trophyFlush(); k.tempReach = 0; k.rangeDouble = false; } if (k._bonusPending && k.alive) { k._bonusPending = false; if (this.canAttack(k, true)) { this.say(`${k.name}: Bonus Attack (Gear)`, 'tech'); await this.knightAttack(k, { bonus: true }); } } return r; }
   async _knightAttack(k, { bonus = false, weapon = null, techOp = null } = {}) {
     { const ws = weapon ? [weapon] : this.fx.usableWeapons(k, bonus); const isR = w => this.fx.kwList(w).some(o => o.op === 'ranged' && o.status === 'ok'); if (ws.some(w => !isR(w))) { const o = await this.fx.gearUse(k, ['atkReach'], '공격 직전 — 이번 근접 공격에 Reach 얻기?'); if (o) k.tempReach = Math.max(k.tempReach || 0, o.n); } if (ws.some(isR)) { const o = await this.fx.gearUse(k, ['atkRangeDouble'], '공격 직전 — 이번 Ranged 공격의 최대 사거리 2배?'); if (o) k.rangeDouble = true; } }
     let weapons = weapon ? [weapon] : this.fx.usableWeapons(k, bonus); { const inR = weapons.filter(w => this.attackTargets(k, w).length); if (inR.length) weapons = inR; else if (weapons.length) { this.say(`${k.name}: ${bonus ? 'Bonus Attack' : '공격'} 불가 — 사용할 수 있는 Weapon의 사거리 안에 대상이 없음`, 'warn'); return; } }

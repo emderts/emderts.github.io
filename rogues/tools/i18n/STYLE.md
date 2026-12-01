@@ -375,3 +375,10 @@
 
 ## v0.68.50 (2026-12-01)
 - Apostate "When another Knight dies, immediately perform a Bonus Attack!": Bonus Attack 기준으로 판정(소진된 무기도 선언 가능 — 룰북 BONUS ATTACKS). 사거리 안에 공격할 대상이 없으면 "사거리 내 공격 가능한 대상 없음" 로그 (소유자 요청 2026-12-01).
+
+## v0.68.51 (2026-12-01)
+- 몬스터 이동 1회당 기사 Crash는 한 번 (지나가며 Crash된 기사는 이동 종료 때 다시 Crash되지 않음 — 모든 이동 경로에 적용. 소유자 확인 2026-12-01). 같은 돌진 중 되튕겨 다시 밟히는 경우도 한 번만.
+- Boss가 Guardian 위를 지나갈 때: 이동이 끝난 뒤, Boss가 멈춘 칸에 있는 Guardian만 한 번 Displace (전에는 한 칸마다 Displace·질문. 소유자 확인 2026-12-01).
+- displaceKnightsUnderMonster(트롤 bossMoveAway 등 비정규 이동)도 endMoveOnKnights와 같은 규칙: 방향 선택, Knockback으로 못 벗어나면 Displace → 기사가 몬스터 위에 남지 않음.
+- 지그재그 시작 방향 선택의 "밟히는 기사 N명"은 첫 칸이 아니라 전체 경로 기준.
+- Knockdown (Standing Up)인 기사는 Motivate로 이동 가능 (카드: "If you move voluntarily … stand up"), 이동하면 일어섬. Falling Down만 불가 (소유자 확인 2026-12-01).
