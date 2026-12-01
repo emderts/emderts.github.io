@@ -389,3 +389,8 @@
 ## v0.68.53 (2026-12-01)
 - Power of the Pious (Sword of Smiting): Power die = 빨간 주사위 4개 (카드 이미지 확인 + 소유자 확인 2026-12-01; 전에는 3개로 잘못 읽음).
 - 전초기지 재능 목록: 능력마다 이름·본문을 따로 번역 (본문에 " / "가 든 Apostate의 Uncompromising Believer가 미번역으로 나오던 문제).
+
+## v0.68.54 (2026-12-01)
+- Ultrainstinct로 Knighteater가 무기 사거리 밖으로 나가 공격이 끝날 때: Knight Pool 정리 뒤 두 번째 능력 창을 수행, Fail Response는 없음 — 룰북 p.54 "If a Chain Break happens during a Knight Attack, resolve the Clear the Knight Pool and second ability window steps (see Combat Action, p. 56), then proceed to resolve the effect that caused the Chain Break." (소유자 확인 2026-12-01, 공식 디스코드 답변)
+- Boss 카드의 Parasitize / Poison / Bane (예: Knighteater "Wound: Parasitize 2")가 '미구현 monster op'로 빠지던 버그 → 대상 기사에게 해결.
+- Knighteater Pushback(따라 이동) 뒤에도 이동 종료 처리. 추가로 안전망: 기사 행동이 끝날 때·기사 턴 시작 때 Boss 칸 위에 기사가 남아 있으면 이동 종료와 같은 방식(Crash는 이동당 한 번, Unavoidable Knockback, 안 되면 Displace)으로 정리.

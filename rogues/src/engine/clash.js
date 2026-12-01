@@ -728,7 +728,7 @@ export class Clash {
     for (const k of this.alive()) await this.guard(() => this.fx.endOfKnightRound(k));
     if (this.monster.isMob) { for (const k of this.knights) k.cestusLock = null; await this.guard(() => this.firstmenEndKnightRound()); await this.guard(() => this.icdEndKnightRound()); }
   }
-  async knightTurn(k) { this._moveCrashed = null; await this.guardiansUnder(); this._pzTurn = k; k._sameForm = !!(k.form && k._formEnd && k.form === k._formEnd);
+  async knightTurn(k) { this._moveCrashed = null; await this.guardiansUnder(); await this.settleUnder(); this._pzTurn = k; k._sameForm = !!(k.form && k._formEnd && k.form === k._formEnd);
     this.say(`▶ ${k.name} 턴 (V${k.vigor} H${k.heat}/${k.heatLimit} P${k.passion})`, 'turn'); k.turnsTaken++; k.cestusLock = null; if (this.monster.isMob) this.cestusCheck(k);
     // Knockdown handling
     const kd = k.conditions.find(c => /^Knockdown/.test(c.id));
@@ -1025,7 +1025,9 @@ export class Clash {
   bpAT(bp) { if (bp && bp.isGuardianBP) return bp.at + this.monster.bonuses.at + this.monster.modifiers.at; if (this.isFen) { const g = this.guardians.find(g => g.cards.includes(bp)); return g ? this.doppAT(g) : this.fenAT(bp); } if (this.monster.isMob) { const m = this.monster.mobs.find(x => x.card === bp); return m ? this.mobAT(m) : bp.at + this.monster.bonuses.at + this.monster.modifiers.at; } return this.monster.atOf(bp, (this.monster.hasTrait('Panzeronion') ? this.armorTokens[bp.level] : 0) + this.difficultTerrainAT(this.monster.cells)); }
   clearPool() { const fire = this.pool.filter(t => t.token === 'fire'); if (fire.length) for (const k of this.alive()) for (const g of k.gear) if (!g.discarded && this.fx.kwList(g).some(o => o.op === 'fireRemovedCharge')) { g.chargesLeft = this.fx.chargesOf(g) + 1; this.say(`${g.name}: 쓰지 않은 Fire 토큰 제거 → Charge +1 (${g.chargesLeft})`, 'tech'); } const passed = this.pool.filter(t => t.pass); for (const t of passed) t.pass = false; const keep = [...this.pool.filter(t => t.resource), ...fire.slice(1), ...passed.filter(t => t.token !== 'fire' && !t.resource)]; /* Fire: leave all but one unused Fire token (p.19) */ const n = this.pool.length - keep.length; this.pool = keep; if (n) this.say(`Knight Pool 정리 (-${n})`, 'pool'); }
   /** After any action: Counter trait (Eggknight). */
-  async afterAction() { await this.pincerClose(); if (this.paraIncarnCheck) await this.paraIncarnCheck(); for (const kn of this.knights) kn.reinforce = null; await this.swampSweep(); await this.fenAfterAction(); await this.pumpAfterAction(); if (!this.monster.isMob) await this.trollAfterAction();
+  /** Safety net: at a point where no Monster movement is in progress, a Knight must never be left on the Boss's spaces (whatever effect moved the Boss there) — same resolution as the end of a Monster movement. */
+  async settleUnder() { const M = this.monster; if (M.isMob || this.isFen || this.result || !M.cells) return; if (!this.alive().some(k => k.pos && !k.onVP && !k.engulfed && !k.inOub && M.cells.some(c => cellEq(c, k.pos)))) return; await this.endMoveOnKnights(); }
+  async afterAction() { await this.pincerClose(); await this.settleUnder(); if (this.paraIncarnCheck) await this.paraIncarnCheck(); for (const kn of this.knights) kn.reinforce = null; await this.swampSweep(); await this.fenAfterAction(); await this.pumpAfterAction(); if (!this.monster.isMob) await this.trollAfterAction();
     if (this.monster.isMob) await this.mobAfterAction();
     if (this.monster.hasTrait('Counter') && (this.monster.generic.counter || 0) >= 3) { this.monster.generic.counter = 0; this.say('Counter: 토큰 3 → Signature'); await this.performSignature(); }
   }
