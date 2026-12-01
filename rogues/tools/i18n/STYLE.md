@@ -372,3 +372,6 @@
 
 ## v0.68.49 (2026-12-01)
 - Lifeline ("When you are about to die from moving onto a Terrain tile's space, Displace instead."): Gear와 용병 Swamp Strider 모두, Chasm뿐 아니라 Swamp(이동 종료 / 통과 굴림 실패 / 익사 Gear)와 강제 이동 중 Chasm에서도 물음. 전에는 용병 Lifeline이 Chasm 자발 이동에서만 물어졌음.
+
+## v0.68.50 (2026-12-01)
+- Apostate "When another Knight dies, immediately perform a Bonus Attack!": Bonus Attack 기준으로 판정(소진된 무기도 선언 가능 — 룰북 BONUS ATTACKS). 사거리 안에 공격할 대상이 없으면 "사거리 내 공격 가능한 대상 없음" 로그 (소유자 요청 2026-12-01).

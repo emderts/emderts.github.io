@@ -70,4 +70,10 @@ for (const [seed, mon, tal, arc] of [[101, 'eggknight', 'Quester', 'Quester'], [
   ok(!err && res, `full Clash with Paracelsa (${tal} / ${arc} vs ${mon}) completes${err ? ' — ' + (err.stack || err.message).split('\n').slice(0, 3).join(' | ') : ` (${res})`}`);
 }
 { const camp = new Campaign(data, { seed: 5, knights: [{ def: 'paracelsa' }, { def: 'fleischritter' }, { def: 'renholder' }, { def: 'kara' }] }); ok(camp.knights[0].def === 'paracelsa' && camp.knights[0].loadout.talent === 'Quester' && camp.knights[0].loadout.techniques.length === 5, 'Campaign with Paracelsa is created (Quester, 5 Techniques)'); }
+// --- v0.68.50: Apostate — "When another Knight dies, immediately perform a Bonus Attack!" (an exhausted weapon may be declared; a log line when nothing is in range)
+{ const c = mk(10, 'eggknight', 1, { talent: 'Apostate' }); const k = c.knights[0], o = c.knights[1]; k.hand = []; c.ask = async q => q.type === 'confirm' ? false : q.type === 'dice' ? [] : q.type === 'move' ? null : q.options ? q.options[0].value : null; let n = 0; const ka = c.knightAttack.bind(c); c.knightAttack = async (x, op) => { if (x === k && op && op.bonus) n++; };
+  const B = c.board; const far = []; for (let cc = 0; cc < 16; cc++) for (let r = 0; r < 16; r++) { const p = { c: cc, r }; if (B.inside(p) && !B.occ.get(B.key(p)) && !B.terrainAt(p) && B.distance(c.monster.cells, [p]) >= 5) far.push(p); }
+  B.remove([k.pos]); k.pos = far[0]; B.place(k, [far[0]]); const l0 = c.log.length; await c.paraKnightDied(o); ok(n === 0 && c.log.slice(l0).some(l => /사거리 내 공격 가능한 대상 없음/.test(l.msg)), 'Apostate: out of range → a log line instead of silence');
+  const adj = c.monster.cells.flatMap(m => B.neighbors(m)).find(p => B.inside(p) && !B.occ.get(B.key(p)) && !B.terrainAt(p)); B.remove([k.pos]); k.pos = adj; B.place(k, [adj]); for (const g of k.gear) if (g.type === 'weapon') g.exhausted = true; await c.paraKnightDied(o); ok(n === 1, 'Apostate: Bonus Attack even with an exhausted weapon'); }
+
 console.log(fails ? `\n${fails} FAIL` : '\nALL PASS (paracelsa)'); if (fails) process.exit(1);
