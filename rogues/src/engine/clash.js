@@ -843,7 +843,7 @@ export class Clash {
   }
 
   // ---------- Knight Attack (pp.56–62) ----------
-  async knightAttack(k, opts = {}) { if (this._moveCrashed && this._moveCrashed._auto) this._moveCrashed = null; await this.guardiansUnder(); this._slowSteps = null; this._stopMove = false; const atk0 = this._atkK; this._atkK = k; k.tempPrecision = k.tempPrecisionNext || 0; k.tempPrecisionNext = 0; let r; try { r = await (this.asBoss ? this.asBoss(() => this._knightAttack(k, opts)) : this._knightAttack(k, opts)); } finally { k._twoH = null; this._atkK = atk0; await this.trophyFlush(); k.tempReach = 0; k.rangeDouble = false; } if (k._bonusPending && k.alive) { k._bonusPending = false; if (this.canAttack(k, true)) { this.say(`${k.name}: Bonus Attack (Gear)`, 'tech'); await this.knightAttack(k, { bonus: true }); } } return r; }
+  async knightAttack(k, opts = {}) { if (this._moveCrashed && this._moveCrashed._auto) this._moveCrashed = null; await this.guardiansUnder(); this._slowSteps = null; this._stopMove = false; const atk0 = this._atkK; this._atkK = k; k.tempPrecision = k.tempPrecisionNext || 0; k.tempPrecisionNext = 0; let r; try { r = await (this.asBoss ? this.asBoss(() => this._knightAttack(k, opts)) : this._knightAttack(k, opts)); } catch (e) { /* rulebook p.54: "If a Chain Break happens during a Knight Attack, resolve the Clear the Knight Pool and second ability window steps (see Combat Action, p. 56), then proceed to resolve the effect that caused the Chain Break." (소유자 확인 2026-12-01: 기사 공격 중의 모든 Chain Break) */ const A = this.currentKnightAttack; if (e && e.chainBreak && A && A.knight === k && !A._cbDone && !this.result) { A._cbDone = true; this.say(`Chain Break (${e.message}) — 기사 공격 종료: Knight Pool 정리 + 두 번째 능력 창`, 'warn'); try { if (!A._poolCleared) { A._poolCleared = true; if (!this.fx.has(k, 'skipClearPool', A)) this.clearPool(); } if (!A._swDone && k.alive) { A._swDone = true; await this.fx.secondWindow(k, A); } } catch (e2) { if (!e2 || !e2.chainBreak) throw e2; } this.currentKnightAttack = null; } throw e; } finally { k._twoH = null; this._atkK = atk0; await this.trophyFlush(); k.tempReach = 0; k.rangeDouble = false; } if (k._bonusPending && k.alive) { k._bonusPending = false; if (this.canAttack(k, true)) { this.say(`${k.name}: Bonus Attack (Gear)`, 'tech'); await this.knightAttack(k, { bonus: true }); } } return r; }
   async _knightAttack(k, { bonus = false, weapon = null, techOp = null } = {}) {
     { const ws = weapon ? [weapon] : this.fx.usableWeapons(k, bonus); const isR = w => this.fx.kwList(w).some(o => o.op === 'ranged' && o.status === 'ok'); if (ws.some(w => !isR(w))) { const o = await this.fx.gearUse(k, ['atkReach'], '공격 직전 — 이번 근접 공격에 Reach 얻기?'); if (o) k.tempReach = Math.max(k.tempReach || 0, o.n); } if (ws.some(isR)) { const o = await this.fx.gearUse(k, ['atkRangeDouble'], '공격 직전 — 이번 Ranged 공격의 최대 사거리 2배?'); if (o) k.rangeDouble = true; } }
     let weapons = weapon ? [weapon] : this.fx.usableWeapons(k, bonus); { const inR = weapons.filter(w => this.attackTargets(k, w).length); if (inR.length) weapons = inR; else if (weapons.length) { this.say(`${k.name}: ${bonus ? 'Bonus Attack' : '공격'} 불가 — 사용할 수 있는 Weapon의 사거리 안에 대상이 없음`, 'warn'); return; } }
@@ -1001,11 +1001,11 @@ export class Clash {
     await this.fx.timedTechs(k, A, 'onClearPool', 'Knight Pool 정리 직전');
     await this.fx.passWindow(k, A); await this.karaClearPool(k, A);
     const late = A.latePool || []; A.latePool = null;
-    if (!this.fx.has(k, 'skipClearPool', A)) this.clearPool();
+    A._poolCleared = true; if (!this.fx.has(k, 'skipClearPool', A)) this.clearPool();
     for (const [t, n, x] of late) this.poolAdd(t, n, x);
     if (A.swapPH && k.alive) { const p = k.passion; k.passion = k.heat; k.heat = p; this.say(`${k.name}: Passion ↔ Heat 교환 (Passion ${k.passion}, Heat ${k.heat})`, 'tech'); }
     // 10. second window
-    await this.fx.secondWindow(k, A);
+    A._swDone = true; await this.fx.secondWindow(k, A);
     if (A.mercFlipDown && A.mob && this.monster.mobs.includes(A.mob)) { A.mob.revealed = false; this.say(`용병 Rogue L2: ${A.mob.card.name} — 뒷면으로`, 'tech'); }
     if (k.hidden) { k.hidden = false; this.say(`${k.name}: 공격 후 Hidden 해제`); }
     this.currentKnightAttack = null;

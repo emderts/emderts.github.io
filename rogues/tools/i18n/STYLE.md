@@ -394,3 +394,6 @@
 - Ultrainstinct로 Knighteater가 무기 사거리 밖으로 나가 공격이 끝날 때: Knight Pool 정리 뒤 두 번째 능력 창을 수행, Fail Response는 없음 — 룰북 p.54 "If a Chain Break happens during a Knight Attack, resolve the Clear the Knight Pool and second ability window steps (see Combat Action, p. 56), then proceed to resolve the effect that caused the Chain Break." (소유자 확인 2026-12-01, 공식 디스코드 답변)
 - Boss 카드의 Parasitize / Poison / Bane (예: Knighteater "Wound: Parasitize 2")가 '미구현 monster op'로 빠지던 버그 → 대상 기사에게 해결.
 - Knighteater Pushback(따라 이동) 뒤에도 이동 종료 처리. 추가로 안전망: 기사 행동이 끝날 때·기사 턴 시작 때 Boss 칸 위에 기사가 남아 있으면 이동 종료와 같은 방식(Crash는 이동당 한 번, Unavoidable Knockback, 안 되면 Displace)으로 정리.
+
+## v0.68.55 (2026-12-01)
+- 룰북 p.54 "If a Chain Break happens during a Knight Attack, resolve the Clear the Knight Pool and second ability window steps (see Combat Action, p. 56), then proceed to resolve the effect that caused the Chain Break.": 기사 공격 중의 모든 Chain Break에 적용 (소유자 확인 2026-12-01). 이미 Knight Pool 정리 / 두 번째 능력 창을 지난 뒤의 Chain Break는 다시 수행하지 않음.
