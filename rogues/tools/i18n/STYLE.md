@@ -369,3 +369,6 @@
 
 ## v0.68.48 (2026-12-01)
 - Falsity: 무료 재굴림은 Crit die만. Heat Limit에서 다른 주사위를 고르면 비용을 낼 수 없어 엔진 오류("cannot pay 1 Heat")로 멈추던 버그 → 낼 수 없는 주사위는 재굴림하지 않고 로그로 알림.
+
+## v0.68.49 (2026-12-01)
+- Lifeline ("When you are about to die from moving onto a Terrain tile's space, Displace instead."): Gear와 용병 Swamp Strider 모두, Chasm뿐 아니라 Swamp(이동 종료 / 통과 굴림 실패 / 익사 Gear)와 강제 이동 중 Chasm에서도 물음. 전에는 용병 Lifeline이 Chasm 자발 이동에서만 물어졌음.

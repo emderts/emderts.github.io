@@ -128,7 +128,7 @@ export const MobMixin = {
       const path = B.path(k.pos, c => pass(c) && others.some(m => B.adjacent(m.cells[0], c)), pass);
       if (path && n > 0) {
         const walk = path.slice(0, n); let rubble = false; let prev = k.pos; let end = k.pos;
-        for (const c of walk) { const t = B.terrainAt(c); if (t && t.chasm) { this.moveKnight(k, c); if (!await this.stoneRock(k, 'Chasm')) await this.die(k, 'Chasm'); return; } if (t && t.id === 'rubble') rubble = true; prev = end; end = c; }
+        for (const c of walk) { const t = B.terrainAt(c); if (t && t.chasm) { this.moveKnight(k, c); if (await this.lifeline(k, 'Chasm으로 이동')) return; if (!await this.stoneRock(k, 'Chasm')) await this.die(k, 'Chasm'); return; } if (t && t.id === 'rubble') rubble = true; prev = end; end = c; }
         if (cellEq(end, mob.cells[0])) { this.mobStepTo(mob, prev); this.say(`Mob #${mob.n} Displace → ${B.label(prev)}`); }
         if (!cellEq(end, k.pos)) { this.moveKnight(k, end); this.say(`${k.name} 끌려감 ${walk.length}칸 → ${B.label(end)} (비자발적 이동)`); }
         if (rubble && k.alive) { this.say(`${k.name}: Rubble로 비자발적 이동 → Knockdown`); await this.knockdown(k); }

@@ -41,4 +41,8 @@ for (const [mon, yes] of [['eggknight', false], ['eggknight', true], ['ratwolves
   let err = null; try { await c.run({ maxRounds: 6 }); } catch (e) { err = e; } ok(!err, `${mon} with all Mercenaries (${yes ? 'used whenever offered' : 'default answers'}): ${err ? err.stack.split('\n').slice(0, 3).join(' | ') : 'finished, used ' + c.hired.filter(m => m.side !== 'A').length + ' cards'}`); }
 { // hired Mercenaries leave after the Clash they were hired for, used or not
   const { Campaign } = await import('../src/engine/campaign.js'); const src = fs.readFileSync(new URL('../src/engine/campaign.js', import.meta.url), 'utf8'); ok(/this\.hired = \[\]; \} \/\/ hired Mercenaries serve the next Clash only/.test(src) && !!Campaign, 'aftermath dismisses every hired Mercenary'); }
+// --- v0.68.49: the Swamp Strider's Lifeline is offered when a Knight is about to die from ending movement on a Swamp
+{ const c = mk('eggknight', 16, [H('Swamp Strider', null)]); const qs = []; c.ask = async q => { qs.push(q.text || ''); return q.type === 'confirm' ? true : q.options ? q.options[0].value : null; }; const k = c.knights[0]; const p0 = { ...k.pos }; c.board.terrain.set(c.board.key(k.pos), { id: 'swamp', name: 'Swamp' }); k._moved = true; await c.swampSweep();
+  ok(k.alive && c.hired[0].side === 'B' && (k.pos.c !== p0.c || k.pos.r !== p0.r) && qs.some(x => /Swamp에서 이동 종료 → 사망/.test(x)), 'Swamp Strider: Lifeline asked on a Swamp — Displace instead of dying'); }
+
 console.log(fails ? `FAIL (${fails})` : 'ALL PASS (mercenaries)'); process.exit(fails ? 1 : 0);
