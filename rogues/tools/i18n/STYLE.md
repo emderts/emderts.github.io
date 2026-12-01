@@ -362,3 +362,7 @@
 ## v0.68.46 (2026-12-01)
 - Ser Sonch — Little Ser의 Gear (Hero to the People / Fameseeker / Emotional Support Monkey): 전초기지 카드 구성에서 미리 고를 수 있음 (Armory에 있고 장착하지 않은 것). 고르지 않았으면 종전대로 격돌 첫 턴에 물음.
 - Armory 여분 계산은 같은 이름 카드를 장수대로 셈 (1장 장착 + 1장 여분이면 여분 1장).
+
+## v0.68.47 (2026-12-01)
+- Bonus Attack: 룰북 BONUS ATTACKS "During a Bonus Attack you ignore Attack Responses (End of a Knight Attack and Attack Responses, p. 62) to this Attack." → Bonus Attack의 Response 중 공격(Signature / AI 공격)은 무시, 나머지 Response는 해결 (Blinding Faith와 같은 범위. 소유자 지적 2026-12-01).
+- The Puppet's Crown: "The next time you draw a Judicium, resolve the other one." — 다음 Judicium 때는 선택을 다시 묻지 않고 반대 카드를 해결 (전에는 매번 다시 고를 수 있던 버그).

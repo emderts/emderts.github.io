@@ -211,4 +211,19 @@ const L = (c, cell) => c.board.label(cell);
     ok(A.kw.some(o => o.op === 'token' && o.token === 'cantrip' && o.n === 2) && !A.kw.slice(0, c.fx.constKw(k, bs).length).some(o => o.op === 'token' && o.token === 'opening') && c.poolCount('magic') === 0, 'Bluesteel Sword: Opening 2 became Cantrip 2 and the Magic token was spent'); } else ok(true, 'Bluesteel Sword not equipped (skipped)');
   const tts = data.knights['ser-sonch'].techniques.find(t => t.name === 'Time to Shine'); ok(/\[red Power die\]\[red Power die\]/.test(tts.gates[0].text), 'Time to Shine DRAGON gate: two red Power dice'); }
 
+// --- v0.68.47: Bonus Attacks ignore Attack Responses (Signature / AI attack) — rulebook BONUS ATTACKS
+{ let cutSeen = false, atkSeen = false; for (const seed of [12, 13, 14, 15, 16, 17]) { const c = new Clash({ data, knights: [{ def: 'kara', name: 'P' }, { def: 'kara', name: 'K' }, { def: 'kara', name: 'K3' }, { def: 'kara', name: 'K4' }], monster: 'ironcast-dead', level: 1, kingdom: 'principality', seed });
+  c.ask = async q => { if (q.type === 'confirm') return false; if (q.type === 'dice') return []; if (q.type === 'move') return null; const o = q.options || []; if (/Exert/.test(q.text || '')) return (o.find(z => z.value === 'skip' || /안 함|건너|없음|skip/i.test(z.label || '')) || o[o.length - 1]).value; return o.length ? o[0].value : null; };
+  c.setup(); const k = c.knights[0]; c.monster.modifiers.at = -9; { const rd = c.rng.die.bind(c.rng); c.rng.die = n => n === 10 ? 9 : rd(n); }
+  for (let i = 0; i < 8 && !c.result && k.alive; i++) { const mob = c.monster.mobs.find(m => m.cells.length); if (!mob) break; const cell = mob.cells[0]; const spot = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => ({ c: cell.c + a, r: cell.r + b })).find(p => c.board.inside(p) && !c.board.occ.get(c.board.key(p)) && !c.board.terrainAt(p)); if (!spot) break;
+    c.board.remove([k.pos]); k.pos = spot; c.board.place(k, [spot]); k.hand = []; k.heat = 0; k.delay = []; for (const g of k.gear) g.exhausted = false; const n0 = c.log.length; try { await c.knightAttack(k, { bonus: true }); } catch (e) { if (!/win|GameOver/.test(String(e && (e.result || e.message)))) throw e; }
+    const lg = c.log.slice(n0).map(l => l.msg); if (lg.some(m => /Bonus Attack: 공격 Response \d+개 무시/.test(m))) cutSeen = true; if (lg.some(m => /^Signature:|에게 Signature$/.test(m))) atkSeen = true; } }
+  ok(cutSeen, 'Bonus Attack: Attack Responses are ignored'); ok(!atkSeen, 'Bonus Attack: no Signature from a Response'); }
+
+// --- v0.68.47: The Puppet's Crown — "The next time you draw a Judicium, resolve the other one" (no second choice)
+{ const c = new Clash({ data, knights: [{ def: 'kara', name: 'P', tier: 5 }, { def: 'kara', name: 'K' }, { def: 'kara', name: 'K3' }, { def: 'kara', name: 'K4' }], monster: 'eggknight', level: 1, nodeLevel: 5, kingdom: 'principality', seed: 3 });
+  const qs = []; c.ask = async q => { qs.push(q.text || ''); const o = q.options || []; return o.find(x => x.value === 'live') ? 'live' : o.length ? o[0].value : null; };
+  c.setup(); const k = c.knights[0]; const gd = data.gear.monster_gear.gear.find(g => g.name === "The Puppet's Crown"); k.gear = [{ ...gd, exhausted: false, discarded: false }];
+  await c.drawJudicium(k); const n = () => qs.filter(x => /Judicium을 뽑는 대신/.test(x)).length; ok(k.alive && n() === 1, "The Puppet's Crown: You Live! chosen"); await c.drawJudicium(k); ok(!k.alive && n() === 1, "The Puppet's Crown: the next Judicium is You Died, without a choice"); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);
