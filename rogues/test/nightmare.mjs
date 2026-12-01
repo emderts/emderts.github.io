@@ -77,4 +77,11 @@ const L = (c, cell) => c.board.label(cell); const P = (c, l) => c.board.parse(l)
   c.mobStepTo(c.wn, P(c, 'H7')); c.moveKnight(k, P(c, 'H6')); let asked = false; c.ask = async q => { if (/몇 칸 끌지/.test(q.text || '')) { asked = true; return 1; } return q.options ? q.options[0].value : null; };
   await c.wnDraggedBy(k, 3); ok(asked && L(c, k.pos) === 'H5' && L(c, c.wn.cells[0]) === 'H6', `Drag 3, 1 chosen: Knight ${L(c, k.pos)}, Nightmare ${L(c, c.wn.cells[0])}`); }
 
+// --- v0.68.56: "Gain Pushback X or Drag X for this Attack" is used in the second ability window, before or after the rest (Knight's choice)
+{ const c = mk(5); const k = c.knights[0]; const A = { knight: k, weapon: k.gear.find(g => g.type === 'weapon'), flags: new Set(), kw: [] }; c.currentKnightAttack = A; const order = []; const p0 = c.wnPushOrDrag.bind(c); c.wnPushOrDrag = async (kk, n) => { order.push('gain' + (n === c.monster.wounds ? 'X' : n)); }; if (c.monster.wounds === 2) c.monster.woundPile && c.monster.woundPile.push({});
+  await c.fx.runMonsterOps([{ op: 'wnPushOrDrag', x: 'wounds' }], { attacker: k, attack: A }); ok(A.wnGain === 1 && order.length === 0, 'Wound: Gain Pushback X / Drag X is kept for the second ability window');
+  const s0 = c.fx._secondWindow0.bind(c.fx); c.fx._secondWindow0 = async (...a) => { order.push('rest'); }; const a0 = c.ask; c.ask = async q => /언제 사용/.test(q.text || '') ? 'later' : a0(q); await c.fx.secondWindow(k, A); ok(order.join() === 'rest,gainX', `chosen "later": after the rest of the window (${order.join()})`);
+  order.length = 0; A.wnGain = 1; c.ask = async q => /언제 사용/.test(q.text || '') ? 'now' : a0(q); await c.fx.secondWindow(k, A); ok(order.join() === 'gainX,rest', `chosen "now": before the rest (${order.join()})`);
+  order.length = 0; await c.fx.runMonsterOps([{ op: 'wnPushOrDrag', n: 2 }], { attacker: k, attack: A }); ok(order.join() === 'gain2', 'Overpower "You may immediately perform Pushback 2 or Drag 2" stays immediate'); }
+
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

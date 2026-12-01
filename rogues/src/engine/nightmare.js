@@ -129,7 +129,7 @@ export const NightmareMixin = {
       case 'wnAIResponse': await this.wnAIResponse(ctx); return true;
       case 'wnFlip': await this.wnFlip(); return true;
       case 'wnDie': this.wnDie('Bloody Defiance Critical'); return true;
-      case 'wnPushOrDrag': await this.wnPushOrDrag(k, o.x === 'wounds' ? this.monster.wounds : o.n); return true;
+      case 'wnPushOrDrag': { /* "Gain Pushback X or Drag X for this Attack" is a keyword gained by the Attack: it is used in the second ability window, in the order the Knight chooses (소유자 확인 2026-12-01). "You may immediately perform" (Overpower) stays immediate. */ const A = this.currentKnightAttack; if (o.x === 'wounds' && A && A.knight === k && !A._swDone) { A.wnGain = (A.wnGain || 0) + 1; this.say(`${k.name}: 이 공격 동안 Pushback X 또는 Drag X 획득 — 두 번째 능력 창에서 사용`, 'tech'); return true; } await this.wnPushOrDrag(k, o.x === 'wounds' ? this.monster.wounds : o.n); return true; }
       case 'wnReact': await this.windowOfOpportunity('react', ctx.attack && ctx.attack.card ? ctx.attack : null, t); return true;
       case 'wnIfRear': await this.fx.runMonsterOps(k && this.inWnRear(k) ? o.then : o.else, ctx); return true;
       case 'ifHits': if ((ctx.hits || 0) >= (o.gte || 0) && (o.lt == null || ctx.hits < o.lt) && t && t.alive) await this.fx.runMonsterOps(o.then, ctx); return true;

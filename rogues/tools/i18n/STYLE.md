@@ -397,3 +397,7 @@
 
 ## v0.68.55 (2026-12-01)
 - 룰북 p.54 "If a Chain Break happens during a Knight Attack, resolve the Clear the Knight Pool and second ability window steps (see Combat Action, p. 56), then proceed to resolve the effect that caused the Chain Break.": 기사 공격 중의 모든 Chain Break에 적용 (소유자 확인 2026-12-01). 이미 Knight Pool 정리 / 두 번째 능력 창을 지난 뒤의 Chain Break는 다시 수행하지 않음.
+
+## v0.68.56 (2026-12-01)
+- Winged Nightmare "WOUND / CRITICAL: Gain Pushback X or Drag X for this Attack": 공격이 키워드를 얻는 것이므로 즉시 해결하지 않고 두 번째 능력 창에서 사용. 창을 열 때 "지금(다른 효과보다 먼저) / 나중에(다른 효과 뒤)"를 기사가 고름 (소유자 확인 2026-12-01). Overpower의 "You may immediately perform Pushback 2 or Drag 2"는 그대로 즉시.
+- 한 공격에서 얻은 Bonus Attack은 모두 수행 (예: White Ape Troll Thick Skin의 Overpower + Critical = 2회). 전에는 질문만 두 번 하고 1회만 공격하던 버그.

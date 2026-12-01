@@ -1,7 +1,7 @@
 {
   "name": "kf-rogues",
   "type": "module",
-  "version": "0.68.55",
+  "version": "0.68.56",
   "description": "Kingdoms Forlorn — Rogue's Path (web single-player)",
   "private": true,
   "scripts": {
