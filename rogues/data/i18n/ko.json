@@ -6474,7 +6474,8 @@
   "Tactic B": "전술 B",
   "When drawn": "뽑을 때",
   "When you draw this card, Escalate 1.": "이 카드를 뽑을 때, 격화 1.",
-  "Gain +[red Power die][red Power die] instead of Spotlight, if you have both [Priority Target] and [Divine Target] tokens.": "주요 대상 토큰과 신성 대상 토큰을 둘 다 가지고 있으면, 이목 집중 대신 +[붉은 위력 주사위][붉은 위력 주사위]를 얻습니다."
+  "Gain +[red Power die][red Power die] instead of Spotlight, if you have both [Priority Target] and [Divine Target] tokens.": "주요 대상 토큰과 신성 대상 토큰을 둘 다 가지고 있으면, 이목 집중 대신 +[붉은 위력 주사위][붉은 위력 주사위]를 얻습니다.",
+  "Perform an Attack with the sword of smiting! Dice: 1. Precision: +2. Power die: [4 red]. Bonus Power: +[2 black]. Reach X. Daze. Gain the following stacking bonuses depending on X: 1+: Break 3. 2+: Deadly. 3+: +[Power Re-roll]. 4+: Attack Re-roll 1. 5+: Hope 2. 6+: +2 [Power].": "징벌의 검으로 공격을 수행합니다! 주사위: 1. 정확도: +2. 위력 주사위: [붉은색 4개]. 보너스 위력: +[검은색 2개]. 도달 X. 교란. X에 따라 다음의 중첩되는 보너스를 얻습니다: 1+: 파쇄 3. 2+: 치명적인. 3+: +[위력 재굴림]. 4+: 공격 재굴림 1. 5+: 희망 2. 6+: [위력] +2."
  },
  "ui": {}
 }

@@ -385,3 +385,7 @@
 
 ## v0.68.52 (2026-12-01)
 - Little Ser "a [one-hand] Merchant Weapon / a Merchant [Armor]": 재단조(reforged)된 Merchant 카드도 Merchant 카드로 취급 (같은 카드의 뒷면). [해석, 확인 필요 — 소유자 지적 2026-12-01에 따라 적용]
+
+## v0.68.53 (2026-12-01)
+- Power of the Pious (Sword of Smiting): Power die = 빨간 주사위 4개 (카드 이미지 확인 + 소유자 확인 2026-12-01; 전에는 3개로 잘못 읽음).
+- 전초기지 재능 목록: 능력마다 이름·본문을 따로 번역 (본문에 " / "가 든 Apostate의 Uncompromising Believer가 미번역으로 나오던 문제).
