@@ -382,3 +382,6 @@
 - displaceKnightsUnderMonster(트롤 bossMoveAway 등 비정규 이동)도 endMoveOnKnights와 같은 규칙: 방향 선택, Knockback으로 못 벗어나면 Displace → 기사가 몬스터 위에 남지 않음.
 - 지그재그 시작 방향 선택의 "밟히는 기사 N명"은 첫 칸이 아니라 전체 경로 기준.
 - Knockdown (Standing Up)인 기사는 Motivate로 이동 가능 (카드: "If you move voluntarily … stand up"), 이동하면 일어섬. Falling Down만 불가 (소유자 확인 2026-12-01).
+
+## v0.68.52 (2026-12-01)
+- Little Ser "a [one-hand] Merchant Weapon / a Merchant [Armor]": 재단조(reforged)된 Merchant 카드도 Merchant 카드로 취급 (같은 카드의 뒷면). [해석, 확인 필요 — 소유자 지적 2026-12-01에 따라 적용]
