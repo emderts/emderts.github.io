@@ -366,3 +366,6 @@
 ## v0.68.47 (2026-12-01)
 - Bonus Attack: 룰북 BONUS ATTACKS "During a Bonus Attack you ignore Attack Responses (End of a Knight Attack and Attack Responses, p. 62) to this Attack." → Bonus Attack의 Response 중 공격(Signature / AI 공격)은 무시, 나머지 Response는 해결 (Blinding Faith와 같은 범위. 소유자 지적 2026-12-01).
 - The Puppet's Crown: "The next time you draw a Judicium, resolve the other one." — 다음 Judicium 때는 선택을 다시 묻지 않고 반대 카드를 해결 (전에는 매번 다시 고를 수 있던 버그).
+
+## v0.68.48 (2026-12-01)
+- Falsity: 무료 재굴림은 Crit die만. Heat Limit에서 다른 주사위를 고르면 비용을 낼 수 없어 엔진 오류("cannot pay 1 Heat")로 멈추던 버그 → 낼 수 없는 주사위는 재굴림하지 않고 로그로 알림.
