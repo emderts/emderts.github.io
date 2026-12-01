@@ -401,3 +401,6 @@
 ## v0.68.56 (2026-12-01)
 - Winged Nightmare "WOUND / CRITICAL: Gain Pushback X or Drag X for this Attack": 공격이 키워드를 얻는 것이므로 즉시 해결하지 않고 두 번째 능력 창에서 사용. 창을 열 때 "지금(다른 효과보다 먼저) / 나중에(다른 효과 뒤)"를 기사가 고름 (소유자 확인 2026-12-01). Overpower의 "You may immediately perform Pushback 2 or Drag 2"는 그대로 즉시.
 - 한 공격에서 얻은 Bonus Attack은 모두 수행 (예: White Ape Troll Thick Skin의 Overpower + Critical = 2회). 전에는 질문만 두 번 하고 1회만 공격하던 버그.
+
+## v0.68.57 (2026-12-01)
+- 두 번째 능력 창: 같은 시점의 이동류 능력은 한 메뉴에서 원하는 순서로 하나씩 고름 (소유자 확인 2026-12-01) — Gear 키워드(Pushback·Knockback·Drag·Pull·Vault·Hug·Daze), Heroic Arc Reposition, 무기 Reposition, Response로 이 공격 동안 얻은 Pushback/Drag(Winged Nightmare). v0.68.56의 "지금/나중에" 질문은 이 메뉴로 대체. 아직 순서 고정: Technique → Motivate류(Charge) → … → 이동 메뉴 → Motivate 키워드.
