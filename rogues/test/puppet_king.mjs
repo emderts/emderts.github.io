@@ -54,4 +54,12 @@ const put = (c, k, l) => { c.board.remove([k.pos]); k.pos = P(c, l); c.board.pla
   await c.pkeTurnEnd(k); ok(g2.cells[0].c === 4 && g1.cells[0].c === 3, `Fallen Knight Army: every Fallen Knight in the Knight's row moves (leading one first) — #1 ${B.label(g1.cells[0])}, #2 ${B.label(g2.cells[0])}`);
   c.moveKnight(k, { c: g1.cells[0].c, r: r + 1 }); await c.fx.pushMonster(k, 1, { guardian: g1, kw: [] }, { follow: false }); ok(g1.cells[0].r === r - 1, `Fallen Knights can be pushed by Knights in any direction (#1 → ${B.label(g1.cells[0])})`); c.moveKnight(k, { c: g2.cells[0].c, r: r - 1 }); await c.fx.pushMonster(k, 2, { guardian: g2, kw: [] }, { follow: true }); ok(g2.cells[0].r === r + 2 && k.pos.r === r + 1, `Knight Pushback on a Fallen Knight: the Knight follows (#2 → ${B.label(g2.cells[0])}, knight ${B.label(k.pos)})`); }
 { const c = mk(44); c.pke.armor = 2; await c.pkeOp({ op: 'pkeAP', n: 1 }, {}); ok(c.pke.armor === 1, 'Armor-piercing 1 (Wound Response): one King Armor token discarded'); }
+// --- v0.68.45: Five Fingers = cumulative count (not the card name); Obedient Knights VP Signature only for non-Five Fingers BP
+{ const c = mk(6, 2); const k = c.knights[0]; const M = c.monster; let sig = 0; c.performSignature = async () => { sig++; }; const w0 = M.wounds; const n0 = c.guardians.length;
+  await c.pkeAfterAttack(k, { knight: k, wounded: true, hits: 1, bp: { name: 'Five Fingers: The Little Finger' } }); ok(c.guardians.length === n0 - 1 && M.wounds === w0, 'Five Fingers: the first Five Fingers BP wounded is the 1st Finger whatever its name');
+  await c.pkeAfterAttack(k, { knight: k, wounded: true, hits: 1, bp: { name: 'Five Fingers: The Thumb' } }); ok(c.guardians.length === n0 - 3, 'Five Fingers: the second is the 2nd Finger (two Fallen Knights flipped)');
+  await c.pkeAfterAttack(k, { knight: k, wounded: true, hits: 1, bp: { name: 'Five Fingers: The Index Finger' } }); ok(M.wounds === w0 + 1, 'Five Fingers: the third is the 3rd Finger (Generic Single Wound)');
+  await c.pkeAfterAttack(k, { knight: k, wounded: true, hits: 1, pkeVP: true, bp: { name: 'Five Fingers: The Ring Finger' } }); ok(sig === 0, 'Obedient Knights: wounding a Five Fingers BP from the VP does not perform Signature');
+  await c.pkeAfterAttack(k, { knight: k, wounded: true, hits: 1, pkeVP: true, bp: { name: 'Cold Feet' } }); ok(sig === 1, 'Obedient Knights: wounding another King BP from the VP performs Signature'); }
+
 console.log(fails ? `FAIL (${fails})` : 'ALL PASS (puppet king edelhardt)'); process.exit(fails ? 1 : 0);

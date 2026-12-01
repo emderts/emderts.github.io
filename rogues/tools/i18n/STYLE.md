@@ -354,3 +354,7 @@
 - Time to Shine DRAGON: 빨간 Power die 2개 (카드 이미지 확인, 소유자 확인 2026-12-01). 데이터 문구 "+[red Power die][red Power die]".
 - UI: 강제 배치/동률 선택('move' 질문 중 "(동률)" 또는 must)에는 "이동 안 함" 버튼을 내지 않음.
 - 전초기지 Technique 티어 게이트: 게이트 라벨과 문구를 따로 번역 (한 문자열로 조회해 대부분 미번역이던 문제).
+
+## v0.68.45 (2026-12-01)
+- Puppet King Five Fingers: "Nth Finger" = 이 격돌에서 N번째로 Wound를 입힌 Five Fingers BP (카드 이름이 아니라 누적 개수, 소유자 확인 2026-12-01). [해석, 확인 필요] Hidden Finger도 개수에 포함, 6번째는 효과 없음.
+- Obedient Knights: VP에서 Wound → Signature는 Five Fingers가 아닌 King BP일 때만 (소유자 확인 2026-12-01).
