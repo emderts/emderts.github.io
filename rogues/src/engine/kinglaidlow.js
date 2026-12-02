@@ -77,7 +77,7 @@ export const KingLowMixin = {
     if (vp && (kind === 'response' || kind === 'after') && vp.heat + 2 <= vp.heatLimit) { const v = await this.ask({ type: 'pick', knight: vp.id, text: `${vp.name} Bridle: Heat +2 → King이 Drill ${x} 대신 Drill 4를 고른 방향으로 직진`, options: [{ label: '사용 안 함', value: 'skip' }, ...Object.keys(DIRS).map(f => ({ label: this.dirName(DIRS[f]), value: f }))] }); if (v && v !== 'skip') { vp.gainHeat(2, { voluntary: true }); x = 4; straight = DIRS[v]; M.facing = v; this.say(`Bridle: ${vp.name} Heat +2 → Drill 4 ${this.dirName(straight)} 직진`, 'tech'); } }
     if (!straight && (!target || !target.alive || target.onVP)) { straight = DIRS[M.facing]; }
     this.say(`Drill ${x}${straight ? ' (직진)' : target ? ' → ' + target.name : ''} — 지나가는 기사 Unavoidable Knockback ${Y}`, 'ai');
-    const _crash = this.crash; const busy = new Set(); this.crash = async (k, o) => { if (busy.has(k) || !(o && o.through)) return _crash.call(this, k, o); if (k.alive) { busy.add(k); try { this.say(`${k.name}: Drill에 휩쓸림 → Unavoidable Knockback ${Y}`, 'ai'); await this.knockback(k, Y, { unavoidable: true }); } finally { busy.delete(k); } } };
+    const _crash = this.crash; const busy = new Set(); this.crash = async (k, o) => { if (busy.has(k) || !(o && o.through)) return _crash.call(this, k, o); if (k.alive) { busy.add(k); try { this.say(`${k.name}: Drill에 휩쓸림 → Unavoidable Knockback ${Y}`, 'ai'); await this.knockback(k, Y, { unavoidable: true, dir: await this.ukbDir(k) /* "Usually, you will have two directions to choose from" — forward or sideways when the King moves onto the Knight (소유자 확인 2026-12-02) */ }); } finally { busy.delete(k); } } };
     this._moveCrashed = null; this._slowSteps = null; this._stopMove = false;
     try {
       let lastAxis = null;

@@ -404,3 +404,9 @@
 
 ## v0.68.57 (2026-12-01)
 - 두 번째 능력 창: 같은 시점의 이동류 능력은 한 메뉴에서 원하는 순서로 하나씩 고름 (소유자 확인 2026-12-01) — Gear 키워드(Pushback·Knockback·Drag·Pull·Vault·Hug·Daze), Heroic Arc Reposition, 무기 Reposition, Response로 이 공격 동안 얻은 Pushback/Drag(Winged Nightmare). v0.68.56의 "지금/나중에" 질문은 이 메뉴로 대체. 아직 순서 고정: Technique → Motivate류(Charge) → … → 이동 메뉴 → Motivate 키워드.
+
+## v0.68.58 (2026-12-02)
+- Judgement(Virtue 시험)에서: Wilder Cloak("+1 Evasion or 2 Evasion Re-roll")는 묻지 않음, Wilder Plate는 빨간 Armor 주사위만 고를 수 있음 (Guard / Evasion Re-roll 제외). [해석, 확인 필요 — 소유자 지적 2026-12-02]
+- King Laid Low Burrow: 왕이 기사 칸으로 들어올 때의 Unavoidable Knockback도 방향 선택 ("Usually, you will have two directions to choose from" — 앞 또는 옆. 소유자 확인 2026-12-02).
+- Knockdown (Falling Down)인 기사는 두 번째 능력 창의 무기 Reposition / Reposition(다른 기사 쪽)도 쓸 수 없음 (상태 카드를 공격 도중 얻은 경우 포함).
+- Rut: "If at any point of your Attack you are on this tile, your active Weapon gains Cumbersome for that Attack." — 한 번이라도 올라갔으면 그 공격 내내 Cumbersome. 타일에서 나와도 사라지지 않음 (변경 없음).
