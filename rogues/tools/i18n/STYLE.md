@@ -415,3 +415,6 @@
 - 임시 음수 Speed 토큰(무기 "When you deal a Wound, place 1 temporary negative Speed token on the Monster Sheet")으로 이동이 3칸에서 멈춰 대상이 Out of Reach가 되면: Chain Break — After Attack도 처리하지 않음 (소유자 확인 2026-12-02. 룰북 해당 문구는 내가 확인하지 못함).
 - Second Chance / Superior Chance (Keyword List: "You cannot ignore the second draw in any way."): Judicium 한 번에 한 번만. 출처(Gear / Technique / 다른 기사)가 달라도 두 번째로 뽑은 카드는 다시 무시할 수 없음 (소유자 확인 2026-12-02).
 - The Puppet's Crown으로 정해진 "다음 Judicium = 반대 카드"는 뽑는 것이 아니므로 Second / Superior Chance를 묻지 않음 (소유자 확인 2026-12-02).
+
+## v0.68.60 (2026-12-02)
+- Ultrainstinct(일반: 대상이 무기 사거리 밖 → 공격 종료)와 공격 중 Chain Break 모두 같은 마무리: Knight Pool 정리 → 정리 뒤에 놓기로 한 토큰 배치 → 두 번째 능력 창 (p.54). 전에는 일반 Ultrainstinct 경로에서 토큰을 놓지 않고 두 번째 능력 창도 없었음.
