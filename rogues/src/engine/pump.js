@@ -27,7 +27,7 @@ export const PumpMixin = {
   // ---------- movement (Advanced Bypass) ----------
   /** Shortest path toward a space within `near` of the target, moving through miniatures; returns { path, burn } or null. Players choose between equally short paths with / without the Campfire. */
   async pumpMoveToward(mob, target, { max = Infinity, range = 1 } = {}) {
-    if (mob && mob.slowToken) { mob.slowToken = false; max = Math.min(max, 3); this.say(`임시 Speed 토큰: Mob #${mob.n}의 이번 이동은 3칸에서 멈춤 (토큰 버림)`, 'tech'); }
+    if (mob && mob.slowToken) { mob.slowToken = false; this._slowUsed = true; max = Math.min(max, 3); this.say(`임시 Speed 토큰: Mob #${mob.n}의 이번 이동은 3칸에서 멈춤 (토큰 버림)`, 'tech'); }
     const B = this.board; const start = mob.cells[0]; const near = c => man(c, target) <= range && (range > 1 || B.adjacent(c, target)); if (near(start)) return 0;
     const fire = c => { const t = B.terrainAt(c); return !!(t && t.id === 'campfire'); };
     const bfs = avoid => { const pass = c => B.inside(c) && !(B.terrainAt(c) && B.terrainAt(c).obstacle) && !(avoid && fire(c)); const dist = new Map([[B.key(start), 0]]); const prev = new Map(); let fr = [start]; while (fr.length) { const nx = []; for (const c of fr) for (const n of B.neighbors(c)) { const k = B.key(n); if (dist.has(k) || !pass(n)) continue; dist.set(k, dist.get(B.key(c)) + 1); prev.set(k, c); nx.push(n); } fr = nx; }

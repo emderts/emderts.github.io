@@ -38,7 +38,7 @@ export const PanzerMixin = {
   pzClosestPiles(from) { const ps = this.pzPiles(); if (!ps.length) return []; const m = Math.min(...ps.map(p => man(p.cell, from))); return ps.filter(p => man(p.cell, from) === m); },
   /** Move a Geist up to `max` spaces toward / onto the closest Armor token (Superior Bypass). */
   async pzToToken(mob, max = 99) {
-    if (mob && mob.slowToken) { mob.slowToken = false; max = Math.min(max, 3); this.say(`임시 Speed 토큰: Mob #${mob.n}의 이번 이동은 3칸에서 멈춤 (토큰 버림)`, 'tech'); }
+    if (mob && mob.slowToken) { mob.slowToken = false; this._slowUsed = true; max = Math.min(max, 3); this.say(`임시 Speed 토큰: Mob #${mob.n}의 이번 이동은 3칸에서 멈춤 (토큰 버림)`, 'tech'); }
     const B = this.board, M = this.monster; if (!mob || !M.mobs.includes(mob) || !mob.cells.length) return; const from = mob.cells[0]; if (this.icdPiles().has(B.key(from))) { this.icdPickup(mob, from); return; }
     const cand = this.pzClosestPiles(from); if (!cand.length) { this.say(`Mob #${mob.n}: 보드에 Armor 토큰 없음`); return; }
     let p = cand[0]; if (cand.length > 1) { const c = await this.ask({ type: 'move', text: `Mob #${mob.n}: 가장 가까운 Armor 토큰 (동률)`, cells: cand.map(x => x.cell), options: cand.map(x => ({ label: B.label(x.cell), value: x.cell })) }); p = cand.find(x => cellEq(x.cell, c)) || cand[0]; }
