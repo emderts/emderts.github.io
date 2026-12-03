@@ -424,3 +424,6 @@
 - Power of the Pious: "3+: +[white Power die]" (카드 시트 재확인, 전에는 Power Re-roll 아이콘으로 잘못 읽음. 소유자 지적 2026-12-03).
 - BP 카드에 인쇄된 조건문(data의 card.note)을 카드 보기에 표시 — 예: Stephen, the Revenant Knight "If there are four or more BP 1 cards on the Mob track, you cannot Wound this BP." 번역은 tools/i18n/text/bp_notes.json.
 - Knight Pool 칩: improvedDiversion → "Improved Diversion"(개선된 견제)로 표시.
+
+## v0.68.62 (2026-12-03)
+- Oubliette 안의 기사(및 VP 위·삼켜진·빙의된 기사)는 몬스터가 싣고 다니는 것이므로 몬스터 이동 종료의 Crash / Unavoidable Knockback / Displace 대상이 아님. v0.68.51에서 비정규 이동의 종료 처리를 하나로 합치면서 이 예외가 빠져 Oubliette 안의 기사가 이동마다 Crash되고 "Displace 불가"로 죽던 회귀 버그 (소유자 지적 2026-12-03).
