@@ -427,3 +427,7 @@
 
 ## v0.68.62 (2026-12-03)
 - Oubliette 안의 기사(및 VP 위·삼켜진·빙의된 기사)는 몬스터가 싣고 다니는 것이므로 몬스터 이동 종료의 Crash / Unavoidable Knockback / Displace 대상이 아님. v0.68.51에서 비정규 이동의 종료 처리를 하나로 합치면서 이 예외가 빠져 Oubliette 안의 기사가 이동마다 Crash되고 "Displace 불가"로 죽던 회귀 버그 (소유자 지적 2026-12-03).
+
+## v0.68.63 (2026-12-03)
+- BP 카드 보기에 Ultrainstinct Response 줄이 빠져 있었음 (전 몬스터 44장) → Wound / Fail / Instinct / Ultrainstinct / Critical 순으로 표시.
+- Devil of the Smelted Fears: Smelter Oubliette (Trait card) 문구를 몬스터 패널에 접이식으로 표시 (기사가 Oubliette 안에 있으면 펼친 상태), 카드 위 Armor 토큰 수와 Escape 비용 포함.
