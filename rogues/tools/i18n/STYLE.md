@@ -418,3 +418,9 @@
 
 ## v0.68.60 (2026-12-02)
 - Ultrainstinct(일반: 대상이 무기 사거리 밖 → 공격 종료)와 공격 중 Chain Break 모두 같은 마무리: Knight Pool 정리 → 정리 뒤에 놓기로 한 토큰 배치 → 두 번째 능력 창 (p.54). 전에는 일반 Ultrainstinct 경로에서 토큰을 놓지 않고 두 번째 능력 창도 없었음.
+
+## v0.68.61 (2026-12-03)
+- Envenomed X (Keyword List): "During the second ability window, if you dealt a Wound, place X Break tokens in the Knight Pool. Then, for each 1 AT above the AT of the wounded BP card, place 1 Break token in the Knight Pool, up to X." → Clear 뒤(두 번째 능력 창)에 놓아 다음 공격까지 남음. 전에는 Wound 직후 놓아 바로 Clear로 사라졌음.
+- Power of the Pious: "3+: +[white Power die]" (카드 시트 재확인, 전에는 Power Re-roll 아이콘으로 잘못 읽음. 소유자 지적 2026-12-03).
+- BP 카드에 인쇄된 조건문(data의 card.note)을 카드 보기에 표시 — 예: Stephen, the Revenant Knight "If there are four or more BP 1 cards on the Mob track, you cannot Wound this BP." 번역은 tools/i18n/text/bp_notes.json.
+- Knight Pool 칩: improvedDiversion → "Improved Diversion"(개선된 견제)로 표시.

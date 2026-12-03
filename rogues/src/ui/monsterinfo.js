@@ -63,6 +63,7 @@ export const makeCardViews = (h, tx = s => s, footprint = () => null) => { // fo
   const bpRest = c => arr(c.reactWindows || c.react).map(String).filter(w => !bpKey(w));
   const bpCard = c => h('div', { class: 'mi-card bp' },
     h('div', { class: 'mi-h' }, h('span', { class: 'mi-lv' }, 'BP ' + c.level), h('b', {}, c.name), h('span', { class: 'mi-sub' }, `AT ${c.at}`)),
+    /* a condition printed on the BP card itself (e.g. "If there are four or more BP 1 cards on the Mob track, you cannot Wound this BP.") — data notes written in Korean or about the scan are editor notes, not card text */ c.note && !/[가-힣]|Owner-confirmed|grid|printed at|art /.test(c.note) ? line('', c.note) : null,
     c.overcome ? h('div', { class: 'mi-tag' }, document.createTextNode(`${tagKo(c.overcomeTag || 'OVERCOME')} ${String(c.overcome.n).replace(/\+$/, '')}+ ▸ ${tx(c.overcome.effect || '')}`)) : null,
     ...['wound', 'fail', 'instinct', 'critical'].flatMap(k => [line(k[0].toUpperCase() + k.slice(1) + ':', (c.responses || {})[k]), ...bpWin(c, k)]), line('When revealed:', c.whenRevealed), line('', c.whileRevealed), ...bpRest(c).map(w => rx(noteKo(w))),
     c.back ? h('div', { class: 'mi-back' }, h('b', {}, `뒷면 — ${c.back.name} (AT ${c.back.at})`), ...['wound', 'fail', 'instinct', 'critical'].map(k => line(k[0].toUpperCase() + k.slice(1) + ':', (c.back.responses || {})[k])), line('When revealed:', c.back.whenRevealed), line('', c.back.whileRevealed)) : null);

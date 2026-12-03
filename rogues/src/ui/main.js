@@ -289,7 +289,7 @@ const flashNode = (kind, d) => { const box = h('div', { class: 'fcard ' + (d.cls
   if (d.sub) box.append(h('div', { class: 'fs' }, d.sub)); return box; };
 const flashNext = () => { const el = $('#flash'); if (!el) return; if (!flashQ.length) { flashBusy = false; return; } flashBusy = true; const { kind, d } = flashQ.shift(); const node = flashNode(kind, d); let dur = kind === 'card' ? (d.card ? 4500 : 2400) : 1600; if (flashQ.length) dur = Math.max(700, Math.round(dur / (1 + flashQ.length * 0.6))); node.style.setProperty('--fdur', dur + 'ms'); el.replaceChildren(node); let done = false; const fin = () => { if (done) return; done = true; node.remove(); flashNext(); }; node.addEventListener('click', fin); setTimeout(fin, dur + 350); };
 const onFlash = (kind, d) => { if (!flashOn) return; if (flashQ.length >= 6) flashQ.shift(); flashQ.push({ kind, d }); if (!flashBusy) flashNext(); };
-const poolChips = pool => { const g = new Map(); for (const t of pool) g.set(t.token, (g.get(t.token) || 0) + 1); return [...g].map(([t, n]) => h('span', { class: 'chip' }, `${t[0].toUpperCase() + t.slice(1)} ${n}`)); };
+const poolChips = pool => { const g = new Map(); for (const t of pool) g.set(t.token, (g.get(t.token) || 0) + 1); return [...g].map(([t, n]) => h('span', { class: 'chip' }, `${(t[0].toUpperCase() + t.slice(1)).replace(/([a-z])([A-Z])/g, '$1 $2') /* improvedDiversion → Improved Diversion (translated) */} ${n}`)); };
 
 // ---------- clash panes ----------
 const track = (cls, n, max, lim) => h('div', { class: 'track ' + cls }, Array.from({ length: max + 1 }, (_, i) => h('i', { class: (i <= n && i > 0 ? 'on' : '') + (lim != null && i === lim ? ' lim' : '') })));

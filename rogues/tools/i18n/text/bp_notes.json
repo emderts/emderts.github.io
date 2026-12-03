@@ -1,0 +1,12 @@
+{
+ "_doc": "BP 카드의 note 줄 (카드에 인쇄된 조건문). 한국어.",
+ "If there are four or more BP 1 cards on the Mob track, you cannot Wound this BP.": "개체 트랙에 BP 1 카드가 4장 이상 있으면, 이 BP에는 상처를 입힐 수 없습니다.",
+ "You may Bargain before the Power Roll.": "위력 굴림 전에 거래해도 됩니다.",
+ "You may voluntarily fail this Attack.": "이 공격을 자발적으로 실패해도 됩니다.",
+ "Pitiful vermin.": "가련한 해충.",
+ "When you reveal this BP: If you have 9 [P], gain +2 [Power] for this Attack.": "이 BP를 공개할 때: [격정]이 9이면, 이 공격 동안 [위력] +2를 얻습니다.",
+ "You may voluntarily end this Attack before performing a Power Roll. If you do, clear the Knight Pool.": "위력 굴림을 하기 전에 이 공격을 자발적으로 끝내도 됩니다. 그렇게 하면 기사 풀을 비웁니다.",
+ "You may voluntarily end this Attack before performing a Power Roll. If you do, remove all tokens from the Knight Pool.": "위력 굴림을 하기 전에 이 공격을 자발적으로 끝내도 됩니다. 그렇게 하면 기사 풀의 모든 토큰을 제거합니다.",
+ "If you attack this BP from a Rear [R] space, gain +1 [Power].": "후방 [R] 칸에서 이 BP를 공격하면 [위력] +1을 얻습니다.",
+ "When you reveal this card: Shuffle all discarded cards into the Fool's deck. You may Bargain before the Power Roll. If you do, gain +1 [Power] for each drawn card.": "이 카드를 공개할 때: 버려진 카드를 모두 광대 덱에 섞어 넣습니다. 위력 굴림 전에 거래해도 됩니다. 그렇게 하면 뽑은 카드 하나마다 [위력] +1을 얻습니다."
+}

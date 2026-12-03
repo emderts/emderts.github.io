@@ -2230,7 +2230,7 @@
      "n": -1
     }
    ],
-   "text": "Perform an Attack with the sword of smiting! Dice: 1. Precision: +2. Power die: [4 red]. Bonus Power: +[2 black]. Reach X. Daze. Gain the following stacking bonuses depending on X: 1+: Break 3. 2+: Deadly. 3+: +[Power Re-roll]. 4+: Attack Re-roll 1. 5+: Hope 2. 6+: +2 [Power].",
+   "text": "Perform an Attack with the sword of smiting! Dice: 1. Precision: +2. Power die: [4 red]. Bonus Power: +[2 black]. Reach X. Daze. Gain the following stacking bonuses depending on X: 1+: Break 3. 2+: Deadly. 3+: +[white Power die]. 4+: Attack Re-roll 1. 5+: Hope 2. 6+: +2 [Power].",
    "gates": [],
    "depletion": "discard",
    "unclear": [
