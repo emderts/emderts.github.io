@@ -431,3 +431,6 @@
 ## v0.68.63 (2026-12-03)
 - BP 카드 보기에 Ultrainstinct Response 줄이 빠져 있었음 (전 몬스터 44장) → Wound / Fail / Instinct / Ultrainstinct / Critical 순으로 표시.
 - Devil of the Smelted Fears: Smelter Oubliette (Trait card) 문구를 몬스터 패널에 접이식으로 표시 (기사가 Oubliette 안에 있으면 펼친 상태), 카드 위 Armor 토큰 수와 Escape 비용 포함.
+
+## v0.68.64 (2026-12-03)
+- Inn 9 "Place a chosen Resource token on the chosen Knight's Board or in the Knight Pool.": 토큰 종류(Magic / Fleisch / Zeal — p.19의 Resource 토큰)와 놓을 곳(기사의 Knight Board 또는 Knight Pool)을 고름. 전에는 Fleisch를 기사 보드에 놓는 것으로 고정이었음 (소유자 지적 2026-12-03).
