@@ -434,3 +434,6 @@
 
 ## v0.68.64 (2026-12-03)
 - Inn 9 "Place a chosen Resource token on the chosen Knight's Board or in the Knight Pool.": 토큰 종류(Magic / Fleisch / Zeal — p.19의 Resource 토큰)와 놓을 곳(기사의 Knight Board 또는 Knight Pool)을 고름. 전에는 Fleisch를 기사 보드에 놓는 것으로 고정이었음 (소유자 지적 2026-12-03).
+
+## v0.68.65 (2026-12-12)
+- AI 0 카드(Young Devour Dragon "Bellow of the Famished", Panzerdragon Veldr "Dragon Roar")는 무시·대체·순서 변경 불가 (소유자 확인 2026-12-12): 다음 AI 뽑기가 AI 0이면 "AI 대신 Signature"(Renholder), "AI 덱 위 2장 보기"(Ser Sonch), AI를 버리고 다시 뽑는 Gear(Monarch)를 묻지 않음.

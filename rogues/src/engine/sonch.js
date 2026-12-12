@@ -51,6 +51,7 @@ export const SonchMixin = {
   async sonchInspire(n) { for (let i = 0; i < n; i++) { const kd = this.alive().filter(x => this.knockedDown(x)); if (!kd.length) break; const id = kd.length > 1 ? await this.ask({ type: 'pickKnight', text: 'Inspire — 일으킬 기사', options: kd.map(x => ({ label: x.name, value: x.id })) }) : kd[0].id; const x = kd.find(y => y.id === id) || kd[0]; if (await this.eudesConfirm(x) && (this.standUp(x), true)) this.say(`Inspire: ${x.name} 일어남`, 'tech'); } },
   /** About to draw an AI card: Knowing Is Half the Battle. */
   async sonchAIDraw() {
+    if (this.ai0Next && this.ai0Next()) return; /* the AI 0 card is drawn next — nothing to look at or re-order */
     const d = this.monster.ai; if (!d || !d.cards || d.cards.length < 2) return;
     for (const k of this.alive()) { const t = k.hand.find(x => x.timing === 'onAIPeek' && x.ops); const ops = t && await this.paraUse(k, t); if (!ops) continue; const [a, b] = d.cards; const v = await this.ask({ type: 'pick', knight: k.id, text: `${k.name}: AI 덱 위 2장 — 맨 위에 둘 카드`, options: [a, b].map((c, i) => ({ label: `${c.name}${c.text ? ' — ' + String(c.text).slice(0, 70) : ''}`, value: i })) }); const keep = v === 1 ? b : a, other = v === 1 ? a : b; d.cards.splice(0, 2); d.cards.unshift(keep); if (this.lsOnMonster()) { d.discard.push(other); this.say(`${other.name} 버림 (Little Ser가 Monster Sheet 위)`, 'tech'); } else { d.cards.push(other); this.say(`${other.name} → AI 덱 맨 아래`, 'tech'); } return; }
   },
