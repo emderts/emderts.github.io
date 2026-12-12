@@ -600,12 +600,13 @@ export class Clash {
     if (!unavoidable && n > 0) { const rb = this.fx.gearHas(k, 'reduceInvolBane') ? Math.min(k.bane || 0, n) : 0; if (rb > 0) { const x = await this.ask({ type: 'pick', knight: k.id, text: `${k.name}: 비자발적 이동 ${n} — 줄일 칸 수 (Bane ${k.bane})`, options: Array.from({ length: rb + 1 }, (_, i) => ({ label: `${rb - i}`, value: rb - i })) }); if (x > 0) { n -= x; this.say(`${k.name}: 비자발적 이동 -${x} (Gear)`, 'tech'); if (n <= 0) return; } } }
     n = Math.max(0, n - (unavoidable ? 0 : this.fx.involuntaryReduction(k))); if (n > 1 && this.fx.gearHas(k, 'reduceInvol') && await this.yesNo(`${k.name}: 비자발적 이동 ${n} → ${n - 1}로 줄이기 (Gear)?`, true)) n--;
     if (isPush && !dir) return this.pushLoop(k, n);
-    let d = dir || this.dirFromMonster(k.pos); const B = this.board; let moved = 0; const trail = []; let under = null; const start0 = { ...k.pos }; // under: a Knight whose space is being passed through
+    let d = dir || this.dirFromMonster(k.pos); const B = this.board; let moved = 0; const trail = []; let under = null; const start0 = { ...k.pos }; const mcs = this.monster.isMob ? [] : (this.monster.cells || []); const occ0 = mcs.length ? B.occ.get(B.key(mcs.find(c => !cellEq(c, k.pos)) || mcs[0])) : null; let exiting = unavoidable && mcs.some(c => cellEq(c, k.pos)); // under: a Knight whose space is being passed through
     const settle = async () => { const o = under; under = null; if (!o || !o.alive) return; if (k.alive && cellEq(k.pos, o.pos)) { this.say(`${k.name}의 이동이 ${o.name}의 칸에서 끝남 → ${o.name} Displace`); B.place({ kind: 'knight', id: k.id }, [k.pos]); await this.displace(o); B.place({ kind: 'knight', id: k.id }, [k.pos]); } else B.place({ kind: 'knight', id: o.id }, [o.pos]); };
     try {
     for (let i = 0; i < n; i++) {
       let next = { c: k.pos.c + d.c, r: k.pos.r + d.r };
       if (!B.inside(next)) { // slide along edge away from monster
+        exiting = false; /* sliding along the Board Edge is not "leaving the footprint": a Knight pinned in the corner under the Monster still cannot move (→ Displace, or death — 소유자 확인 2026-12-01) */
         const alts = [{ c: d.r, r: d.c }, { c: -d.r, r: -d.c }].map(x => ({ x, cell: { c: k.pos.c + x.c, r: k.pos.r + x.r } })).filter(a => B.inside(a.cell));
         if (!alts.length) break; const m = this.monsterCenter(); const dist = a => Math.abs(a.cell.c - m.c) + Math.abs(a.cell.r - m.r); alts.sort((a, b) => dist(b) - dist(a)); let pick = alts[0]; if (alts.length > 1 && dist(alts[0]) === dist(alts[1])) { const i = await this.ask({ type: 'pick', text: `${k.name} 가장자리 미끄러짐 방향`, options: alts.map((a, i) => ({ label: B.label(a.cell), value: i })) }); pick = alts[i] || alts[0]; } d = pick.x; next = pick.cell;
       }
@@ -613,12 +614,12 @@ export class Clash {
       if (t && t.obstacle) { await this.crash(k); if (t.destructible) { this.destroyObstacle(next); this.say(`${t.id} 파괴`); } else break; if (!k.alive) return; }
       if (t && t.chasm) { this.moveKnight(k, next); if (await this.fx.gearUse(k, ['lifeline'], 'Chasm으로 이동 → 사망. Lifeline으로 Displace?') || await this.mercLifeline(k, 'Chasm으로 이동 → 사망.')) { k._moved = false; await this.displace(k); return; } if (await this.stoneRock(k, 'Chasm')) return; await this.die(k, 'Chasm'); return; }
       if (this.isFen && this.guardianAt(next)) { this.say(`${k.name}: Doppelknight 위로 비자발적 이동 → Displace + Slimed`); await this.addCondition(k, 'Slimed'); break; }
-      if (this.monsterOccupies(next)) { await this.crash(k); break; }
+      if (this.monsterOccupies(next)) { /* a Knight knocked back from UNDER the Monster (it ended its movement on them) first leaves its footprint: the Monster's own spaces do not stop that (a 3x3 Monster's centre space) */ if (!exiting) { await this.crash(k); break; } } else exiting = false;
       const other = this.knights.find(o => o !== k && o.alive && !o.engulfed && !o.possessed && !o.onVP && cellEq(o.pos, next));
       this.moveKnight(k, next); moved++; trail.push(next);
       if (under) B.place({ kind: 'knight', id: under.id }, [under.pos]); under = other || null;
     }
-    } finally { await settle(); }
+    } finally { await settle(); if (occ0 && occ0.kind !== 'knight') for (const c of mcs) if (!B.occ.get(B.key(c))) B.place(occ0, [c]); /* the Knight walked out through the Monster's spaces: give them back */ }
     this.say(`${k.name} ${unavoidable ? 'Unavoidable Knockback' : 'Pushback'} ${moved}/${n}칸 → ${B.label(k.pos)}`);
     // Knockback X: "Knocked back Knights ignore all Terrain tiles they move through except Obstacles" — only the space the Knight ends on counts.
     if (k.alive && moved && !this.fx.gearHas(k, 'ignoreRubble') && B.terrainAt(k.pos) && B.terrainAt(k.pos).id === 'rubble') { this.say(`${k.name}: Rubble 위로 비자발적 이동 → Knockdown`); await this.knockdown(k); } if (k.alive) await this.involEnd(k, start0); else await this.swampSweep();

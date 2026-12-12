@@ -437,3 +437,9 @@
 
 ## v0.68.65 (2026-12-12)
 - AI 0 카드(Young Devour Dragon "Bellow of the Famished", Panzerdragon Veldr "Dragon Roar")는 무시·대체·순서 변경 불가 (소유자 확인 2026-12-12): 다음 AI 뽑기가 AI 0이면 "AI 대신 Signature"(Renholder), "AI 덱 위 2장 보기"(Ser Sonch), AI를 버리고 다시 뽑는 Gear(Monarch)를 묻지 않음.
+
+## v0.68.66 (2026-12-12)
+- 몬스터 아래(이동 종료)에서 Unavoidable Knockback을 받는 기사는 먼저 몬스터의 칸을 지나 밖으로 나감 — 3x3 몬스터의 가운데 칸에서 0칸 이동으로 끝나 "Displace 불가"로 죽던 버그 (소유자 지적 2026-12-12). Breakfall로 Crash를 무시한 것은 사망 원인이 아니었음.
+- Panzerdragon Veldr: Mortal Retribution은 "추가" Combat action — 기본 Combat action을 쓰기 전에 발동해도 두 번 공격 가능 (전에는 기본 행동 플래그만 다시 켜서 1회뿐).
+- Veldr Trait BP의 Critical "You may perform a Bonus Attack!": 기사 자신의 공격 중이면 그 공격을 마친 뒤(Clear the Knight Pool · 두 번째 능력 창 뒤) 수행 — 다른 몬스터의 Bonus Attack Response와 같은 처리. 전에는 즉시 수행해 바깥 공격의 Clear가 Bonus Attack이 남긴 토큰을 지웠음.
+- Veldr Trait BP (Field of Parasites / Primal Remnant) 카드 문구를 몬스터 패널에 접이식으로 표시.
