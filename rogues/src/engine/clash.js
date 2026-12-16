@@ -173,7 +173,7 @@ export class Clash {
   }
 
   // ---------- Monster Round ----------
-  async monsterRound() { this._moveCrashed = null; await this.guardiansUnder();
+  async monsterRound() { this._turnKnight = null; this._moveCrashed = null; await this.guardiansUnder();
     this.phase = 'monster'; this.say(`— 라운드 ${this.round}: Monster Round —`, 'phase'); if (this.monster.isMob) return this.mobMonsterRound(); this.monster.readyActivations(); await this.guard(async () => { await this.trollStartMR(); await this.trollAfterAction(); }); this.checkEnd();
     for (const act of this.monster.activations) { if (!act.ready) continue; act.ready = false; await this.guard(async () => { if (act.type === 'AI') await this.activationAI(); else await this.performSignature(); }); await this.guard(() => this.afterAction()); this.checkEnd(); }
     await this.guard(() => this.trollEndMR()); this.checkEnd();
@@ -584,7 +584,7 @@ export class Clash {
     for (const c of [...k.conditions]) { const cd = this.conditionDefs[c.id]; if (cd && cd.ops && cd.ops.crossGain && cd.flipSide === id) { if (cd.ops.crossGain === 'die') { this.say(`${k.name}: ${c.id} 상태에서 ${id} 획득 → 사망`, 'death'); await this.die(k, `${c.id} + ${id}`); return; } if (cd.ops.crossGain === 'flip') { c.id = cd.flipSide; this.say(`${k.name}: ${cd.name} 상태에서 ${id} 획득 → ${cd.flipSide}`, 'cond'); return; } } }
     const existing = this.hasCondition(k, id);
     if (existing) { if (def.ops && def.ops.secondTime === 'flip' && def.flipSide) { existing.id = def.flipSide; this.say(`${k.name}: ${id} 두 번째 → ${def.flipSide}`); } else if (def.ops && def.ops.secondTime === 'die') { await this.die(k, id + ' (second time)'); } else this.say(`${k.name}: 이미 ${id}`); return; }
-    k.conditions.push({ id, tokens }); this.say(`${k.name} Condition: ${id}`, 'cond');
+    k.conditions.push({ id, tokens, ...(id === 'Knockdown (Falling Down)' && this._turnKnight === k ? { ownTurn: true } : {}) /* gained during the Knight's own turn: "At the end of your NEXT turn, flip this card" — not at the end of this one */ }); this.say(`${k.name} Condition: ${id}`, 'cond');
     if (/^Distracted|^Panicked/.test(id)) this.fx.enforceHandLimit(k);
   }
   removeCondition(k, id) { const i = k.conditions.findIndex(c => c.id === id); if (i >= 0) { k.conditions.splice(i, 1); this.say(`${k.name}: ${id} 제거`); return true; } return false; }
@@ -732,7 +732,7 @@ export class Clash {
     for (const k of this.alive()) await this.guard(() => this.fx.endOfKnightRound(k));
     if (this.monster.isMob) { for (const k of this.knights) k.cestusLock = null; await this.guard(() => this.firstmenEndKnightRound()); await this.guard(() => this.icdEndKnightRound()); }
   }
-  async knightTurn(k) { this._moveCrashed = null; await this.guardiansUnder(); await this.settleUnder(); this._pzTurn = k; k._sameForm = !!(k.form && k._formEnd && k.form === k._formEnd);
+  async knightTurn(k) { this._turnKnight = k; this._moveCrashed = null; await this.guardiansUnder(); await this.settleUnder(); this._pzTurn = k; k._sameForm = !!(k.form && k._formEnd && k.form === k._formEnd);
     this.say(`▶ ${k.name} 턴 (V${k.vigor} H${k.heat}/${k.heatLimit} P${k.passion})`, 'turn'); k.turnsTaken++; k.cestusLock = null; if (this.monster.isMob) this.cestusCheck(k);
     // Knockdown handling
     const kd = k.conditions.find(c => /^Knockdown/.test(c.id));
@@ -777,7 +777,7 @@ export class Clash {
     if (!k.movedThisTurn && k.alive && this.fx.gearHas(k, 'takeRoot') && !k.rooted) { k.rooted = true; this.say(`${k.name}: Take Root — 이동할 때까지 Braced`, 'tech'); }
     k.movedThisTurn = false;
     // end of turn: Knockdown (Falling Down) → flip
-    const kd2 = k.conditions.find(c => c.id === 'Knockdown (Falling Down)'); if (kd2) { kd2.id = 'Knockdown (Standing Up)'; this.say(`${k.name}: Knockdown → Standing Up (다음 턴 시작 시 일어남)`); }
+    const kd2 = k.conditions.find(c => c.id === 'Knockdown (Falling Down)'); if (kd2 && kd2.ownTurn) { kd2.ownTurn = false; this.say(`${k.name}: Knockdown (Falling Down) — 이번 턴에 받음: 다음 턴 종료 시 뒤집음`, 'cond'); } else if (kd2) { kd2.id = 'Knockdown (Standing Up)'; this.say(`${k.name}: Knockdown → Standing Up (다음 턴 시작 시 일어남)`); } this._turnKnight = null;
     await this.fx.endOfTurn(k);
   }
   /** Devote (Rulebook p.68): "Gain a Devotion token." Tokens gained in the Clash go onto the Knight Sheet afterwards (they add to the Incarnation move). */

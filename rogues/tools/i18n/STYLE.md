@@ -443,3 +443,7 @@
 - Panzerdragon Veldr: Mortal Retribution은 "추가" Combat action — 기본 Combat action을 쓰기 전에 발동해도 두 번 공격 가능 (전에는 기본 행동 플래그만 다시 켜서 1회뿐).
 - Veldr Trait BP의 Critical "You may perform a Bonus Attack!": 기사 자신의 공격 중이면 그 공격을 마친 뒤(Clear the Knight Pool · 두 번째 능력 창 뒤) 수행 — 다른 몬스터의 Bonus Attack Response와 같은 처리. 전에는 즉시 수행해 바깥 공격의 Clear가 Bonus Attack이 남긴 토큰을 지웠음.
 - Veldr Trait BP (Field of Parasites / Primal Remnant) 카드 문구를 몬스터 패널에 접이식으로 표시.
+
+## v0.68.67 (2026-12-16)
+- Knockdown (Falling Down) "At the end of your next turn, flip this card.": 자기 턴 도중에 받았으면 그 턴 끝이 아니라 다음 턴 끝에 뒤집음 (소유자 지적 2026-12-16). 자기 턴 밖(몬스터 라운드·다른 기사 턴)에 받았으면 종전대로 다음 자기 턴 끝.
+- 기사 패널: Oubliette 안의 기사는 위치 대신 "Oubliette 안" + Escape 비용 태그 표시.
